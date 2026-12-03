@@ -1,0 +1,19 @@
+{
+  "name": "pwt-photo-creator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only profile photo frame builder for Playtomic and Pista",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "generate": "node generate.mjs",
+    "check": "node generate.mjs --check",
+    "test": "node --test test/builder.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1",
+    "sharp": "0.35.5"
+  }
+}
