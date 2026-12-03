@@ -2,6 +2,8 @@
 
 Make a profile photo for Playtomic or Pista with a PadelWear frame. The editor runs in your browser and processes the photo on your device. It also works offline.
 
+![The English editor previewing a padel racket and ball with a Playtomic frame](docs/editor-preview.png)
+
 ## Open the editor
 
 Download or clone this repository. Open a file from `offline/` in your browser, choose a photo, select a frame and download the result. HTML files can also be used individually.
@@ -36,8 +38,16 @@ npm test
 
 The tests use synthetic photos and check framing, language-specific controls, downloads, image dimensions and offline operation. Set `PADEL_CHROMIUM_EXECUTABLE` to use an existing compatible Chromium executable. Test output goes to `test-results/` by default.
 
+To build the static GitHub Pages site, run `npm run build:pages`. The output is `dist/index.html` plus the six self-contained editors. Open the index locally or serve the contents of `dist/` under a project subpath.
+
+**Checks and Pages.** Run the checks locally while the repository is private. Once public, the workflow checks pull requests and pushes to `develop` and `main`. At launch, protect both branches with the required `Verify` check, and enable Dependabot alerts, security updates and private vulnerability reporting. To publish from `main`, choose **Settings → Pages → GitHub Actions**, then **Actions → Checks and Pages → Run workflow**, select `main` and check **Publish GitHub Pages**.
+
 ## Contributions and releases
 
 Create a feature branch from `develop` and open a pull request back to `develop`. Include the regenerated files with changes to the editor. Before merging a release from `develop` into `main`, run the generation check and browser tests. Tag the tested release commit on `main` as `vX.Y.Z`.
 
-The two SVGs under `assets/` are the PadelWear Tracker icon and wordmark. Playtomic and Pista are referenced for profile compatibility.
+## License and brand
+
+The software is distributed under the [MIT license](LICENSE). The [brand notice](BRAND.md) covers the PadelWear name and artwork, including the versions embedded in the exported files. You can use and share the avatars you make with the official editor, including its frame and logo.
+
+PWT Photo Creator is an independent tool. It is not affiliated with or endorsed by Playtomic or Pista.
