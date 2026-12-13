@@ -42,6 +42,7 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
     for (const key of ['badge', 'ring', 'background', 'signature']) {
         if (!['mint', 'green'].includes(theme[key])) throw new Error(`Invalid ${key} theme.`);
     }
+    if (theme.badge_position !== 'right') throw new Error('Keep the lower-right badge as the default.');
     for (const key of ['show_signature', 'show_outline']) {
         if (typeof theme[key] !== 'boolean') throw new Error(`Expected a boolean ${key}.`);
     }
@@ -62,6 +63,7 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
     // The medallion's mint rim joins the band without a dark outline at the seam.
     b.rim_r = b.r + b.rim;
     const badgeDistance = Math.hypot(b.cx - p.cx, b.cy - p.cy);
+    b.center_cy = p.cy + Math.floor(badgeDistance);
     if (badgeDistance + b.rim_r > p.r) throw new Error('Profile badge must fit inside the photo circle.');
     if (badgeDistance + b.rim_r <= p.r - r.width) throw new Error('The badge rim must merge with the mint ring.');
     m.scale = 2 * b.r * m.height_ratio / markSvg.height;
@@ -99,8 +101,12 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
         badge.mark = { scale, x: badge.cx - markSvg.width * scale / 2, y: badge.cy - markSvg.height * scale / 2 };
         const dx = Math.abs(badge.cx - p.cx), dy = Math.abs(badge.cy - p.cy);
         const extent = shape === 'circle' ? Math.hypot(dx, dy) : Math.max(dy, pista.circle_scale * dx + dy / 2);
-        if (extent + badge.rim_r > guideRadius - layout.inset) throw new Error(`The ${shape} badge must fit inside its frame.`);
-        if (badge.cy + badge.rim_r >= pista.premium_label_top) throw new Error('Keep the Pista badge above the native Premium label.');
+        // Classic follows the circle. Premium needs a gap above the native label.
+        badge.center_cy = shape === 'circle' ? p.cy + Math.floor(extent) : pista.premium_label_top - badge.rim_r - badge.rim;
+        if (Math.max(extent, badge.center_cy - p.cy) + badge.rim_r > guideRadius - layout.inset) throw new Error(`The ${shape} badge must fit inside its frame.`);
+        if (shape === 'hexagon' && Math.max(badge.cy, badge.center_cy) + badge.rim_r >= pista.premium_label_top) {
+            throw new Error('Keep the Pista badge above the native Premium label.');
+        }
     }
 
     // Every language carries the same keys: `page` fills the markup at build

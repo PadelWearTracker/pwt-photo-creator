@@ -69,6 +69,7 @@
   },
   "theme": {
     "badge": "mint",
+    "badge_position": "right",
     "ring": "mint",
     "background": "mint",
     "signature": "mint",

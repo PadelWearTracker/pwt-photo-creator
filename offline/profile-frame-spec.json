@@ -32,7 +32,8 @@
               "scale": 0.2935384615384615,
               "x": 727.2726153846154,
               "y": 638.944
-            }
+            },
+            "center_cy": 836
           }
         },
         "hexagon": {
@@ -47,7 +48,8 @@
               "scale": 0.2935384615384615,
               "x": 705.2726153846154,
               "y": 616.944
-            }
+            },
+            "center_cy": 708
           }
         }
       },
@@ -111,7 +113,8 @@
     "cy": 780,
     "r": 112,
     "rim": 8,
-    "rim_r": 120
+    "rim_r": 120,
+    "center_cy": 891
   },
   "mark": {
     "height_ratio": 0.636,
@@ -137,6 +140,7 @@
   },
   "theme": {
     "badge": "mint",
+    "badge_position": "right",
     "ring": "mint",
     "background": "mint",
     "signature": "mint",

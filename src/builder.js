@@ -71,8 +71,13 @@ function drawSignature(c,width,height){
     c.fillStyle=opposite(theme.signature);c.fill(wordmark,'evenodd');c.restore();
 }
 function drawBadge(c,b,m){
+    // Translate the entire badge so the mark stays upright on either side.
+    c.save();
+    const dx=spec.photo_circle.cx-b.cx;
+    if(theme.badge_position==='left')c.translate(2*dx,0);
+    if(theme.badge_position==='center')c.translate(dx,b.center_cy-b.cy);
     fillCircle(c,b.cx,b.cy,b.rim_r,color(theme.ring));fillCircle(c,b.cx,b.cy,b.r,color(theme.badge));
-    c.save();c.translate(m.x,m.y);c.scale(m.scale,m.scale);c.fillStyle=opposite(theme.badge);c.fill(path,'evenodd');c.restore();
+    c.translate(m.x,m.y);c.scale(m.scale,m.scale);c.fillStyle=opposite(theme.badge);c.fill(path,'evenodd');c.restore();
 }
 function frame(c){
     const p=spec.photo_circle,r=spec.ring,ringColor=color(theme.ring);

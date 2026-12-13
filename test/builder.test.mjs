@@ -125,11 +125,11 @@ test('upload and opaque original-size download work offline with automatic frami
     assert.equal(await page.locator('#download').isDisabled(), true);
     assert.deepEqual(await page.locator('input,button,select').evaluateAll(elements => elements.map(e => e.id).sort()),
         ['file', 'download', 'platformPlaytomic', 'platformPista', 'shapeCircle', 'shapeHexagon', 'badgeMint', 'badgeGreen', 'ringMint', 'ringGreen', 'backgroundMint', 'backgroundGreen',
-            'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
+            'positionLeft', 'positionCenter', 'positionRight', 'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
     assert.equal(await page.locator('input[type="range"],#zoom,#reset').count(), 0, 'Style choices must not add manual crop controls');
     assert.equal(await page.locator('#badgeMint').isVisible(), false);
     assert.deepEqual(await page.locator('[data-theme]:checked').evaluateAll(inputs => inputs.map(input => input.id)),
-        ['badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
+        ['positionRight', 'badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
     assert.equal(await page.locator('#fullPreview').isVisible(), false);
     assert.equal(await page.locator('#exportSize').textContent(), '');
     for (const id of ['fullPreview', 'preview', 'hexPreview']) {
@@ -180,6 +180,36 @@ test('the drop zone accepts a photo, supports replacement and recovers from a ba
     assert.equal(await page.locator('#fileName').textContent(), '');
     assert.match(await page.locator('#status').textContent(), /could not be opened/);
 }, { language: 'en' }));
+
+test('moving the PWT badge preserves its artwork in each preview and download', async () => withPage(async page => {
+    assert.equal(await page.locator('#positionRight').isChecked(), true);
+    await page.locator('#file').setInputFiles(await photo('#287bca', 'positions.png', 'png', 1024, 1024));
+    await ready(page);
+    for (const [mode, x, y, bottom] of [['playtomic', 780, 780, 891], ['pista', 776, 700, 836], ['premium', 754, 678, 708]]) {
+        if (mode === 'pista') await page.locator('#platformPista').check();
+        if (mode === 'premium') await page.locator('#shapeHexagon').check();
+        const positions = { Right: [x, y], Left: [1024 - x, y], Center: [512, bottom] };
+        let original;
+        for (const [position, [cx, cy]] of Object.entries(positions)) {
+            await page.locator('#position' + position).check();await ready(page);
+            const { data, info } = await matchesPreview(page, `profile-${mode}-${position}.png`);
+            const mark = await sharp(data, { raw: info }).extract({ left: cx - 72, top: cy - 72, width: 144, height: 144 }).raw().toBuffer();
+            // Translating a vector path can round edge antialiasing differently.
+            if (position === 'Right') original = mark;
+            else assert.ok(mark.every((v, i) => Math.abs(v - original[i]) <= 2), `${mode} ${position} must move the upright badge intact`);
+            for (const [other, [px, py]] of Object.entries(positions)) {
+                if (other === position) continue;
+                const offset = (py * info.width + px) * 4;
+                assert.deepEqual([...data.subarray(offset, offset + 3)], [40, 123, 202], 'Only one badge should cover the photo');
+            }
+        }
+    }
+    await page.locator('#platformPlaytomic').check();
+    assert.equal(await page.locator('#positionCenter').isChecked(), true);
+    await page.locator('.themes > summary').click();
+    await page.locator('#resetTheme').click();
+    assert.equal(await page.locator('#positionRight').isChecked(), true);
+}));
 
 test('Pista has separate circle and rounded-hex exports while Playtomic stays the default', async () => withPage(async page => {
     await page.locator('.themes > summary').click();
@@ -759,6 +789,10 @@ for (const language of Object.keys(photoStrings)) {
         assert.equal(await page.locator('h1').innerText(), labels.heading);
         assert.equal(await page.getByRole('button', { name: labels.pick_button, exact: true }).isVisible(), true);
         assert.equal(await page.locator('.drop-hint').isVisible(), false);
+        const positions = page.getByRole('group', { name: labels.position_legend });
+        for (const label of [labels.position_left, labels.position_center, labels.position_right]) {
+            assert.equal(await positions.getByRole('radio', { name: label, exact: true }).isVisible(), true);
+        }
         assert.equal(await page.locator('#downloadLabel').textContent(), runtime.download);
         await page.locator('#file').setInputFiles(await photo('#287bca', 'court.png'));
         await ready(page);
