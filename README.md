@@ -1,12 +1,14 @@
 # PWT Photo Creator
 
-Make a profile photo for Playtomic or Pista with a PadelWear frame. The editor runs in your browser and processes the photo on your device. It also works offline.
+**[Try PWT Photo Creator online](https://padelweartracker.com/en/profile-photo/)** · [Français](https://padelweartracker.com/fr/photo-de-profil/) · [Español](https://padelweartracker.com/es/foto-de-perfil/) · [Português](https://padelweartracker.com/pt-pt/foto-de-perfil/) · [Italiano](https://padelweartracker.com/it/foto-profilo/) · [Deutsch](https://padelweartracker.com/de/profilfoto/)
+
+Make a profile photo for Playtomic or Pista with a PadelWear frame. This free, open-source editor runs in your browser without an account. Your photo stays on your device. It also works offline.
 
 ![The English editor previewing a padel racket and ball with a Playtomic frame](docs/editor-preview.png)
 
-## Open the editor
+## Use the editor offline
 
-Download or clone this repository. Open a file from `offline/` in your browser, choose a photo, select a frame and download the result. HTML files can also be used individually.
+Download the [repository ZIP](https://github.com/PadelWearTracker/pwt-photo-creator/archive/refs/heads/develop.zip) and unzip it, or clone this repository. Open a file from `offline/` in your browser. Choose a photo, select a frame and download the result. Each HTML editor also works on its own.
 
 | Language | File |
 | --- | --- |
@@ -40,7 +42,9 @@ The tests use synthetic photos and check framing, language-specific controls, do
 
 To build the static GitHub Pages site, run `npm run build:pages`. The output is `dist/index.html` plus the six self-contained editors. Open the index locally or serve the contents of `dist/` under a project subpath.
 
-**Checks and Pages.** Run the checks locally while the repository is private. Once public, the workflow checks pull requests and pushes to `develop` and `main`. At launch, protect both branches with the required `Verify` check, and enable Dependabot alerts, security updates and private vulnerability reporting. To publish from `main`, choose **Settings → Pages → GitHub Actions**, then **Actions → Checks and Pages → Run workflow**, select `main` and check **Publish GitHub Pages**.
+**Checks and Pages** runs **Verify** on pull requests and pushes to `develop` and `main`. It does not publish the editor automatically. The official editor is hosted on [padelweartracker.com](https://padelweartracker.com/en/profile-photo/).
+
+[Report security issues privately](https://github.com/PadelWearTracker/pwt-photo-creator/security/advisories/new). Please use synthetic images rather than personal photos in public bug reports.
 
 ## Contributions and releases
 
@@ -51,3 +55,7 @@ Create a feature branch from `develop` and open a pull request back to `develop`
 The software is distributed under the [MIT license](LICENSE). The [brand notice](BRAND.md) covers the PadelWear name and artwork, including the versions embedded in the exported files. You can use and share the avatars you make with the official editor, including its frame and logo.
 
 PWT Photo Creator is an independent tool. It is not affiliated with or endorsed by Playtomic or Pista.
+
+## More from PadelWear Tracker
+
+Add a scoreboard to your padel videos with [PWT Studio](https://github.com/PadelWearTracker/pwt-studio), our other open-source browser tool. Visit [PadelWear Tracker](https://padelweartracker.com/en/) for the phone and watch apps.
