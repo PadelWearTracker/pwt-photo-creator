@@ -4,7 +4,7 @@
 
 Make a profile photo for Playtomic or Pista with a PadelWear frame. This free, open-source editor runs in your browser without an account. Your photo stays on your device. It also works offline.
 
-![The English editor previewing a padel racket and ball with a Playtomic frame](docs/editor-preview.png)
+![The English editor showing a profile silhouette with the default mint frame and badge](docs/editor-preview.png)
 
 ## Use the editor offline
 

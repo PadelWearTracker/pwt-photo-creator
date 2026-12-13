@@ -128,6 +128,8 @@ test('upload and opaque original-size download work offline with automatic frami
             'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
     assert.equal(await page.locator('input[type="range"],#zoom,#reset').count(), 0, 'Style choices must not add manual crop controls');
     assert.equal(await page.locator('#badgeMint').isVisible(), false);
+    assert.deepEqual(await page.locator('[data-theme]:checked').evaluateAll(inputs => inputs.map(input => input.id)),
+        ['badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
     assert.equal(await page.locator('#fullPreview').isVisible(), false);
     assert.equal(await page.locator('#exportSize').textContent(), '');
     for (const id of ['fullPreview', 'preview', 'hexPreview']) {
@@ -160,6 +162,24 @@ test('upload and opaque original-size download work offline with automatic frami
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: resolve(evidence, 'builder-mobile.png'), fullPage: true });
 }));
+
+test('the drop zone accepts a photo, supports replacement and recovers from a bad file', async () => withPage(async page => {
+    const picker = page.locator('.upload'), input = page.locator('#file');
+    assert.equal(await picker.locator('.drop-hint').innerText(), 'or drag and drop a photo here');
+    await picker.drop({ files: await photo('#287bca', 'dropped.png', 'png', 1024, 1024) });await ready(page);
+    assert.equal(await input.evaluate(element => element.files[0].name), 'dropped.png');
+    assert.equal(await picker.locator('.replace').isVisible(), true);
+    assert.equal(await picker.evaluate(element => element.classList.contains('dragging')), false);
+    await matchesPreview(page, 'profile-dropped.png');
+    await input.setInputFiles(await photo('#ff0000', 'replacement.png'));await ready(page);
+    assert.equal(await page.locator('#fileName').textContent(), 'replacement.png');
+    await input.drop({ files: { name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('invalid') } });
+    await page.waitForFunction(() => !loading);
+    assert.equal(await page.locator('#download').isDisabled(), true);
+    assert.equal(await picker.locator('.choose').isVisible(), true);
+    assert.equal(await page.locator('#fileName').textContent(), '');
+    assert.match(await page.locator('#status').textContent(), /could not be opened/);
+}, { language: 'en' }));
 
 test('Pista has separate circle and rounded-hex exports while Playtomic stays the default', async () => withPage(async page => {
     await page.locator('.themes > summary').click();
@@ -196,8 +216,8 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
     });
     const mint = [226, 239, 229, 255], green = [8, 56, 33, 255], blue = [40, 123, 202, 255];
     assert.equal(circle.mismatches, 0, 'Circular avatar must sample the circle guide from the complete export');
-    for (const key of ['outside', 'noHexWing', 'badge']) assert.deepEqual(circle[key], green, key);
-    for (const key of ['ring', 'leftRing', 'rim']) assert.deepEqual(circle[key], mint, key);
+    for (const key of ['outside', 'noHexWing']) assert.deepEqual(circle[key], green, key);
+    for (const key of ['ring', 'leftRing', 'rim', 'badge']) assert.deepEqual(circle[key], mint, key);
     assert.deepEqual(circle.photo, blue, 'A circle export has one inward circular band, then the unchanged photo');
     assert.equal((await matchesPreview(page, 'profile-pista-circle.png')).filename, 'padelwear-pista-circle-1024x1024.png');
 
@@ -238,7 +258,7 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
     assert.deepEqual(hexagon.outside, green, 'Hex mode must remove the former circular outline');
     for (const key of ['ring', 'rim', 'lowerRing']) assert.deepEqual(hexagon[key], mint, key);
     for (const key of ['photo', 'photoWing']) assert.deepEqual(hexagon[key], blue, 'Photo must fill the rounded hexagon rather than a circle inside it');
-    assert.deepEqual(hexagon.badge, green);
+    assert.deepEqual(hexagon.badge, mint);
     assert.deepEqual(hexagon.empty, [0, 0, 0, 0], 'Hex corners must use the rounded Pista mask');
     assert.deepEqual(hexagon.filled, [255, 255, 255]);
     assert.equal(hexagon.hexMismatches, 0, 'Hex avatar must sample the actual export');
@@ -337,6 +357,7 @@ test('each theme selector updates its own visible colours and the actual downloa
     await page.locator('#file').setInputFiles(await photo('#287bca', 'themes.png', 'png', 1024, 1024));await ready(page);
     const mint = [226, 239, 229, 255], green = [8, 56, 33, 255];
     const cases = [
+        { id: 'badgeGreen', badge: green, icon: mint, ring: mint, background: mint, panel: mint, lettering: green },
         { id: 'badgeMint', badge: mint, icon: green, ring: mint, background: mint, panel: mint, lettering: green },
         { id: 'ringGreen', badge: mint, icon: green, ring: green, background: mint, panel: mint, lettering: green },
         { id: 'backgroundGreen', badge: mint, icon: green, ring: green, background: green, panel: mint, lettering: green },
@@ -374,7 +395,7 @@ test('signature and outline switches are reversible and style reset keeps the se
     await page.locator('.themes > summary').click();
     await page.locator('#file').setInputFiles(await photo('#287bca', 'keep-this-photo.png', 'png', 1024, 1024));await ready(page);
     const initial = await page.locator('#fullPreview').evaluate(e => e.toDataURL());
-    for (const id of ['badgeMint', 'ringGreen', 'backgroundGreen']) { await page.locator(`#${id}`).check();await ready(page); }
+    for (const id of ['badgeGreen', 'ringGreen', 'backgroundGreen']) { await page.locator(`#${id}`).check();await ready(page); }
     await page.locator('#showSignature').uncheck();await ready(page);
     await page.locator('#showOutline').uncheck();await ready(page);
     const hidden = await page.evaluate(() => {
@@ -390,7 +411,7 @@ test('signature and outline switches are reversible and style reset keeps the se
     assert.deepEqual(hidden.outerEdge, [8, 56, 33, 255], 'Hiding the fine outline must leave the plain selected ring colour');
     await matchesPreview(page, 'profile-theme-hidden-options.png');
     await page.locator('#resetTheme').click();await ready(page);
-    for (const id of ['badgeGreen', 'ringMint', 'backgroundMint', 'signatureMint', 'showSignature', 'showOutline']) {
+    for (const id of ['badgeMint', 'ringMint', 'backgroundMint', 'signatureMint', 'showSignature', 'showOutline']) {
         assert.equal(await page.locator(`#${id}`).isChecked(), true, `${id} should return to its default`);
     }
     assert.equal(await page.locator('#fileName').textContent(), 'keep-this-photo.png');
@@ -411,7 +432,7 @@ test('rapid style changes and a decoding replacement cannot publish an obsolete 
             original.call(this, blob => { job.blob = blob;job.ready = true; }, type, quality);
         };
     });
-    await page.locator('#badgeMint').check();
+    await page.locator('#badgeGreen').check();
     assert.equal(await page.locator('#download').isDisabled(), true);
     await page.locator('#ringGreen').check();
     await page.waitForFunction(() => pendingEncodes.length === 1 && pendingEncodes[0].ready);
@@ -446,7 +467,7 @@ test('rapid style changes and a decoding replacement cannot publish an obsolete 
     const pixel = (x, y) => [...latest.data.subarray((y * latest.info.width + x) * 4, (y * latest.info.width + x) * 4 + 4)];
     assert.deepEqual(pixel(512, 512), [255, 0, 0, 255], 'The newest photo must survive style changes during decoding');
     assert.deepEqual(pixel(10, 1000), [8, 56, 33, 255], 'The latest background choice must reach the download');
-    assert.deepEqual(pixel(780, 676), [226, 239, 229, 255], 'The latest badge choice must reach the download');
+    assert.deepEqual(pixel(780, 676), [8, 56, 33, 255], 'The latest badge choice must reach the download');
 }));
 
 test('the ring follows the avatar and the dark signature sits on mint outside the circle', async () => withPage(async page => {
@@ -518,7 +539,7 @@ test('the ring follows the avatar and the dark signature sits on mint outside th
         assert.ok(pixel[0] > 80 && pixel[0] < 218 && pixel[1] > 140 && pixel[1] < 233 && pixel[2] > 90 && pixel[2] < 223,
             `The thin, softly tinted outer circle outline must remain: ${pixel}`);
     }
-    near(pixels.disc, [8, 56, 33], 'The badge is a dark green disc');
+    near(pixels.disc, [226, 239, 229], 'The badge is a mint disc');
     near(pixels.rim, [226, 239, 229], 'The badge has a mint rim');
     assert.equal(pixels.white, 0, 'The frame uses mint and dark green only, no white border');
     await page.locator('#file').setInputFiles(await photo({ r: 40, g: 123, b: 202, alpha: 0 }, 'transparent.png'));
@@ -736,10 +757,13 @@ for (const language of Object.keys(photoStrings)) {
         const { page: labels, runtime } = photoStrings[language];
         assert.equal(await page.locator('html').getAttribute('lang'), language);
         assert.equal(await page.locator('h1').innerText(), labels.heading);
+        assert.equal(await page.getByRole('button', { name: labels.pick_button, exact: true }).isVisible(), true);
+        assert.equal(await page.locator('.drop-hint').isVisible(), false);
         assert.equal(await page.locator('#downloadLabel').textContent(), runtime.download);
         await page.locator('#file').setInputFiles(await photo('#287bca', 'court.png'));
         await ready(page);
         assert.equal(await page.locator('#status').textContent(), runtime.status_ready);
+        assert.equal(await page.getByRole('button', { name: labels.pick_replace, exact: true }).isVisible(), true);
         await page.locator('#platformPista').check();
         await page.locator('#shapeHexagon').check();
         await ready(page);
@@ -749,7 +773,7 @@ for (const language of Object.keys(photoStrings)) {
         await page.locator('#download').click();
         assert.equal((await download).suggestedFilename(), 'padelwear-pista-hexagon-1600x1000.png');
         assert.equal(await page.locator('#status').textContent(), runtime.status_downloaded);
-    }, { language, locale: 'fr-CH', viewport: { width: 390, height: 844 } }));
+    }, { language, locale: 'fr-CH', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }));
 }
 
 test('the English page has the same builder with its own wording', async () => withPage(async page => {

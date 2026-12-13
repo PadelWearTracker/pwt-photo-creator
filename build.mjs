@@ -171,5 +171,5 @@ ${signature}
 ${frame}
 </svg>
 `;
-    return { spec, languages, strings, css, script, workspace, page, svg, notices };
+    return { spec, languages, strings, css, script, workspace, page, frame, svg, notices };
 }

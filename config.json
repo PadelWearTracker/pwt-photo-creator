@@ -38,6 +38,12 @@
     "cy": 512,
     "r": 512
   },
+  "placeholder": {
+    "gradient": ["#d2dfd0", "#9ab79c"],
+    "fill": "#f2f5ed",
+    "head": { "cx": 490, "cy": 340, "r": 115 },
+    "body": "M 238 850 V 796 C 238 640 335 535 490 535 C 645 535 742 640 742 796 V 850 Z"
+  },
   "ring": {
     "width": 26,
     "outer_edge": {
@@ -62,7 +68,7 @@
     }
   },
   "theme": {
-    "badge": "green",
+    "badge": "mint",
     "ring": "mint",
     "background": "mint",
     "signature": "mint",

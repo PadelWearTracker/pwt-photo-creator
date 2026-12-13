@@ -5,6 +5,7 @@ const text=strings[document.documentElement.lang]||strings[spec.default_language
 const say=(key,values={})=>text[key].replace(/\{(\w+)\}/g,(match,name)=>name in values?values[name]:match);
 const size=spec.canvas;
 const $=id=>document.getElementById(id);
+const fileInput=$('file'),picker=fileInput.closest('.upload');
 const preview=$('preview'),hexPreview=$('hexPreview'),fullPreview=$('fullPreview'),result=$('result');
 const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.header.path);
 const theme={...spec.theme};
@@ -106,9 +107,10 @@ function render(canvas,withPlaceholder=true){
     if(image){
         c.drawImage(image,0,0,width,height);
     }else if(withPlaceholder){
-        const bg=c.createLinearGradient(0,0,size,size);bg.addColorStop(0,'#d2dfd0');bg.addColorStop(1,'#9ab79c');c.fillStyle=bg;c.fillRect(0,0,size,size);
-        fillCircle(c,490,340,115,'#f2f5ed');
-        c.fillStyle='#f2f5ed';c.fill(new Path2D('M 238 850 V 796 C 238 640 335 535 490 535 C 645 535 742 640 742 796 V 850 Z'));
+        const {gradient,fill,head,body}=spec.placeholder;
+        const bg=c.createLinearGradient(0,0,size,size);bg.addColorStop(0,gradient[0]);bg.addColorStop(1,gradient[1]);c.fillStyle=bg;c.fillRect(0,0,size,size);
+        fillCircle(c,head.cx,head.cy,head.r,fill);
+        c.fillStyle=fill;c.fill(new Path2D(body));
     }
     c.restore();
     drawSignature(c,width,height);
@@ -117,6 +119,7 @@ function render(canvas,withPlaceholder=true){
     c.restore();
 }
 function update(){
+    picker.classList.toggle('has-photo',Boolean(image));
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);
     const ratio=Math.min(1,size/Math.max(width,height));
     fullPreview.width=Math.max(1,Math.round(width*ratio));fullPreview.height=Math.max(1,Math.round(height*ratio));
@@ -223,12 +226,29 @@ async function load(file){
     }catch(error){
         if(myGeneration===generation){
             ++renderRevision;image=null;sourceType='';exportFile=null;loading=false;preparing=false;
-            controls();$('file').value='';$('fileName').textContent='';update();
+            controls();fileInput.value='';$('fileName').textContent='';update();
             $('status').textContent=say('status_open_failed');
         }
     }finally{URL.revokeObjectURL(url)}
 }
-$('file').addEventListener('change',e=>load(e.target.files[0]));
+fileInput.addEventListener('change',()=>load(fileInput.files[0]));
+picker.addEventListener('dragover',event=>{
+    if(!event.dataTransfer.types.includes('Files'))return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='copy';
+    picker.classList.add('dragging');
+});
+picker.addEventListener('dragleave',()=>picker.classList.remove('dragging'));
+picker.addEventListener('drop',event=>{
+    event.preventDefault();
+    picker.classList.remove('dragging');
+    const file=event.dataTransfer.files[0];
+    if(!file)return;
+    const selection=new DataTransfer();
+    selection.items.add(file);
+    fileInput.files=selection.files;
+    load(file);
+});
 for(const input of document.querySelectorAll('[data-platform]'))input.addEventListener('change',()=>{
     if(input.checked){platform=input.value;refreshStyle()}
 });

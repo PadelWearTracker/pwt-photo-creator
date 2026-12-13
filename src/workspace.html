@@ -3,11 +3,14 @@
 <section class="workspace" aria-label="{{workspace_label}}">
 <div class="pick">
 <label class="upload" for="file">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 5 5"/></svg>
-<strong>{{pick_button}}</strong><small>{{pick_formats}}</small>
-<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" aria-label="{{pick_label}}" aria-describedby="fileName">
+<strong id="pickLabel">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6M16 5h6m-3-3v6"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5 4 4 3-3 5 5"/></svg>
+<span class="choose">{{pick_button}}</span><span class="replace">{{pick_replace}}</span>
+</strong>
+<span class="drop-hint">{{pick_drop}}</span>
+<small id="pickInfo"><span id="fileName"></span><span class="formats">{{pick_formats}}</span></small>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" aria-labelledby="pickLabel" aria-describedby="pickInfo">
 </label>
-<p class="filename" id="fileName"></p>
 <fieldset class="platform-selector"><legend>{{app_legend}}</legend><div class="theme-choices">
 <label class="theme-choice platform-choice"><input id="platformPlaytomic" type="radio" name="platform" data-platform value="playtomic" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><b>Playtomic</b></span></label>
 <label class="theme-choice platform-choice"><input id="platformPista" type="radio" name="platform" data-platform value="pista"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 12 17 20.66H7L2 12 7 3.34H17Z"/></svg><b>Pista</b></span></label>
@@ -20,8 +23,8 @@
 <summary>{{style_heading}}</summary>
 <div class="theme-grid">
 <fieldset class="theme-group"><legend>{{badge_legend}}</legend><div class="theme-choices">
-<label class="theme-choice"><input id="badgeMint" type="radio" name="badgeTheme" data-theme="badge" value="mint"><span><i aria-hidden="true"></i>{{mint}}</span></label>
-<label class="theme-choice"><input id="badgeGreen" type="radio" name="badgeTheme" data-theme="badge" value="green" checked><span><i class="swatch-green" aria-hidden="true"></i>{{green}}</span></label>
+<label class="theme-choice"><input id="badgeMint" type="radio" name="badgeTheme" data-theme="badge" value="mint" checked><span><i aria-hidden="true"></i>{{mint}}</span></label>
+<label class="theme-choice"><input id="badgeGreen" type="radio" name="badgeTheme" data-theme="badge" value="green"><span><i class="swatch-green" aria-hidden="true"></i>{{green}}</span></label>
 </div></fieldset>
 <fieldset class="theme-group"><legend>{{ring_legend}}</legend><div class="theme-choices">
 <label class="theme-choice"><input id="ringMint" type="radio" name="ringTheme" data-theme="ring" value="mint" checked><span><i aria-hidden="true"></i>{{mint}}</span></label>
