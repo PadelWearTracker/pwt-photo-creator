@@ -882,6 +882,13 @@ for (const language of Object.keys(photoStrings)) {
             assert.equal(await sizes.getByRole('radio', { name: label, exact: true }).isVisible(), true);
         }
         assert.equal(await page.locator('#downloadLabel').textContent(), runtime.download);
+        await page.setViewportSize({ width: 320, height: 844 });
+        await page.locator('.themes > summary').click();
+        const overflow = await page.locator('.theme-group .theme-choice span').evaluateAll(labels =>
+            labels.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent));
+        assert.deepEqual(overflow, [], 'The badge, frame and app name colours must fit their controls');
+        await page.locator('.themes > summary').click();
+        await page.setViewportSize({ width: 390, height: 844 });
         await page.locator('#file').setInputFiles(await photo('#287bca', 'court.png'));
         await ready(page);
         assert.equal(await page.locator('#status').textContent(), runtime.status_ready);
