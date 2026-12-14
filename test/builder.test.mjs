@@ -128,7 +128,7 @@ test('downloaded profile signatures preserve only the official lettering in both
 test('upload and opaque original-size download work offline with automatic framing', async () => withPage(async page => {
     assert.equal(await page.locator('#download').isDisabled(), true);
     assert.deepEqual(await page.locator('input,button,select').evaluateAll(elements => elements.map(e => e.id).sort()),
-        ['file', 'download', 'platformPlaytomic', 'platformPista', 'shapeCircle', 'shapeHexagon', 'badgeMint', 'badgeGreen', 'ringMint', 'ringGreen', 'backgroundMint', 'backgroundGreen',
+        ['file', 'download', 'platformPlaytomic', 'platformPista', 'shapeCircle', 'shapeHexagon', 'badgeMint', 'badgeGreen', 'ringMint', 'ringGreen', 'ringGold', 'backgroundMint', 'backgroundGreen',
             'positionLeft', 'positionCenter', 'positionRight', 'sizeSmall', 'sizeMedium', 'sizeLarge',
             'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
     assert.equal(await page.locator('input[type="range"],#zoom,#reset').count(), 0, 'Style choices must not add manual crop controls');
@@ -190,7 +190,7 @@ test('the drop zone accepts a photo, supports replacement and recovers from a ba
 const badgeLayouts = {
     playtomic: { Small: [780, 780, 891, 112], Medium: [768, 768, 874, 129], Large: [756, 756, 857, 146] },
     pista: { Small: [776, 700, 836, 96], Medium: [765, 692, 822, 110], Large: [752, 683, 807, 125] },
-    premium: { Small: [743, 586, 749, 96], Medium: [735, 572, 735, 110], Large: [726, 557, 720, 125] },
+    premium: { Small: [750, 586, 755, 96], Medium: [742, 572, 741, 110], Large: [733, 557, 726, 125] },
 };
 for (const [mode, sizes] of Object.entries(badgeLayouts)) {
     test(`${mode} preserves the upright PWT badge at every size and position in previews and downloads`, async () => withPage(async page => {
@@ -218,7 +218,7 @@ for (const [mode, sizes] of Object.entries(badgeLayouts)) {
                 signature ??= corner;
                 assert.ok(corner.equals(signature), 'Logo size and placement must not change the background signature');
                 assert.deepEqual(pixel(cx, cy - radius - 10), [40, 123, 202], 'Photo just above the badge');
-                assert.deepEqual(pixel(cx, cy - radius - 4), [226, 239, 229], 'Badge rim');
+                assert.deepEqual(pixel(cx, cy - radius - 4), mode === 'premium' ? [255, 181, 17] : [226, 239, 229], 'Badge rim');
                 const half = Math.ceil(radius * 0.66);
                 const mark = await sharp(data, { raw: info }).extract({ left: cx - half, top: cy - half, width: 2 * half, height: 2 * half }).raw().toBuffer();
                 if (position === 'Right') {
@@ -308,20 +308,20 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
                 if (hex[i + 3] === 255 && (hex[i] !== 255 || hex[i + 1] !== 181 || hex[i + 2] !== 17)) signatureLeaks++;
                 if (signature[i + 3] === 255) for (let k = 0; k < 4; k++) if (signature[i + k] !== composition[i + k]) signatureChanged++;
             }
-            if (Math.hypot(x + 0.5 - 289, y + 0.5 - 572) < 117 && (hex[i + 3] !== 255 || hex[i] !== composition[i])) badgeClipped++;
+            if (Math.hypot(x + 0.5 - 282, y + 0.5 - 572) < 117 && (hex[i + 3] !== 255 || hex[i] !== composition[i])) badgeClipped++;
         }
         const alpha = (x, y) => hex[(y * 1024 + x) * 4 + 3];
         const previewBox = document.getElementById('profilePreview').getBoundingClientRect();
         const premiumBox = document.getElementById('premiumPreview').getBoundingClientRect();
         return { hexMismatches, signaturePixels, signatureLeaks, signatureChanged, badgeClipped,
             badgeBottom: previewBox.top + (640 + 178 * 1.449) / 1306 * previewBox.height, premiumTop: premiumBox.top,
-            outside: pixel(512, 90), ring: pixel(512, 176), photo: pixel(512, 198), photoWing: pixel(160, 512),
-            badge: pixel(289, 470), rim: pixel(289, 458), lowerRing: pixel(512, 850),
+            outside: pixel(512, 90), ring: pixel(512, 160), photo: pixel(512, 176), photoWing: pixel(160, 512),
+            badge: pixel(282, 470), rim: pixel(282, 458), lowerRing: pixel(512, 860),
             empty: [[5, 512], [1018, 512], [512, 20], [100, 100]].map(([x, y]) => alpha(x, y)),
             filled: [[90, 512], [934, 512], [512, 140]].map(([x, y]) => alpha(x, y)) };
     });
     assert.deepEqual(hexagon.outside, green, 'Hex mode must remove the former circular outline');
-    for (const key of ['ring', 'rim', 'lowerRing']) assert.deepEqual(hexagon[key], mint, key);
+    for (const key of ['ring', 'rim', 'lowerRing']) assert.deepEqual(hexagon[key], [255, 181, 17, 255], key);
     for (const key of ['photo', 'photoWing']) assert.deepEqual(hexagon[key], blue, 'Photo must fill the rounded hexagon rather than a circle inside it');
     assert.deepEqual(hexagon.badge, mint);
     assert.deepEqual(hexagon.empty, [0, 0, 0, 0], 'Hex corners must use the rounded Pista mask');
@@ -351,6 +351,43 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
     for (const id of ['pistaShapeOptions', 'hexPreviewGroup']) assert.equal(await page.locator(`#${id}`).isHidden(), true);
     assert.equal(await page.locator('#fullPreview').evaluate(e => e.toDataURL()), playtomic, 'Returning to Playtomic must restore the original composition exactly');
     assert.equal((await matchesPreview(page, 'profile-playtomic-roundtrip.png')).filename, 'padelwear-playtomic-1024x1024.png');
+}));
+
+test('Premium includes a thin border in the saved file and Activities, separate from the native match border', async () => withPage(async page => {
+    await page.click('.themes > summary');
+    await page.check('#ringGreen');
+    await page.check('#platformPista');
+    assert.equal(await page.isHidden('#ringGold'), true);
+    await page.check('#shapeHexagon');
+    assert.equal(await page.isChecked('#ringGold'), true);
+    await page.setInputFiles('#file', await photo('#287bca', 'premium.png', 'png', 1024, 1024));
+    const gold = [255, 181, 17], mint = [226, 239, 229], green = [8, 56, 33];
+    for (const [id, color] of [['Gold', gold], ['Green', green], ['Mint', mint]]) {
+        await page.check('#ring' + id);await ready(page);
+        const { data } = await matchesPreview(page, `premium-${id}.png`);
+        const at = y => Array.from(data.subarray((1024 * y + 512) * 4, (1024 * y + 512) * 4 + 3));
+        assert.deepEqual(at(145), mint, 'Outer background is unchanged');
+        assert.deepEqual(at(165), color);
+        assert.deepEqual(at(171), [40, 123, 202], 'The portrait reaches the inner edge');
+        const views = await page.evaluate(() => {
+            const at = (id, y) => {
+                const c = document.getElementById(id);
+                return [...c.getContext('2d').getImageData(c.width / 2, y, 1, 1).data].slice(0, 3);
+            };
+            return [at('activityPreview', 51), at('activityPreview', 55), at('hexPreview', 165),
+                at('hexPreview', 140), at('profilePreview', 94)];
+        });
+        assert.deepEqual(views, [color, [40, 123, 202], color, gold, color]);
+    }
+    await page.check('#platformPlaytomic');
+    assert.equal(await page.isHidden('#ringGold'), true);
+    assert.equal(await page.isChecked('#ringGreen'), true);
+    await page.check('#platformPista');
+    assert.equal(await page.isChecked('#ringMint'), true);
+    await page.click('#resetTheme');
+    assert.equal(await page.isChecked('#ringGold'), true);
+    await page.check('#shapeCircle');
+    assert.equal(await page.isChecked('#ringMint'), true);
 }));
 
 test('only the open profile shows the official name, including with a contrasting panel', async () => withPage(async page => {
@@ -887,6 +924,15 @@ for (const language of Object.keys(photoStrings)) {
         const overflow = await page.locator('.theme-group .theme-choice span').evaluateAll(labels =>
             labels.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent));
         assert.deepEqual(overflow, [], 'The badge, frame and app name colours must fit their controls');
+        await page.check('#platformPista');
+        await page.check('#shapeHexagon');
+        assert.equal(await page.getByRole('radio', { name: labels.gold, exact: true }).isChecked(), true);
+        for (const width of [320, 425, 1224]) {
+            await page.setViewportSize({ width, height: 844 });
+            assert.deepEqual(await page.locator('.theme-group .theme-choice span').evaluateAll(labels =>
+                labels.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)), []);
+        }
+        await page.check('#platformPlaytomic');
         await page.locator('.themes > summary').click();
         await page.setViewportSize({ width: 390, height: 844 });
         await page.locator('#file').setInputFiles(await photo('#287bca', 'court.png'));

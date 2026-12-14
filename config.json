@@ -28,12 +28,13 @@
           "badge": { "cx": 248, "cy": 700, "r": 96, "rim": 8 }
         },
         "hexagon": {
-          "apothem": 348,
+          "apothem": 361,
+          "band": 19,
           "match_apothem": 350,
           "activity_apothem": 357,
-          "photo_scale": 0.742,
+          "photo_scale": 0.78,
           "signature": { "x": 741, "y": 872, "width": 160 },
-          "badge": { "cx": 281, "cy": 586, "r": 96, "rim": 8 }
+          "badge": { "cx": 274, "cy": 586, "r": 96, "rim": 8 }
         }
       }
     }
@@ -67,6 +68,7 @@
     "badge_position": "left",
     "badge_size": "medium",
     "ring": "mint",
+    "premium_ring": "gold",
     "background": "mint",
     "signature": "mint",
     "show_signature": true,
@@ -74,6 +76,7 @@
   },
   "colors": {
     "mint": "#E2EFE5",
-    "green": "#083821"
+    "green": "#083821",
+    "gold": "#FFB511"
   }
 }

@@ -12,7 +12,7 @@ Download the [repository ZIP](https://github.com/PadelWearTracker/pwt-photo-crea
 
 The round PWT logo starts on the left edge of the frame in **Medium**. Choose **Small**, **Medium** or **Large** and position the badge on the **Left**, at the **Center** or on the **Right**. The official PadelWear Tracker lettering sits at the bottom right, outside the small avatar.
 
-Pista previews show the open profile, match and activities crops. The Premium label, match border and score placeholder are preview guides only. The app’s actual crop can vary by device.
+Pista previews show the open profile, match and activities crops. Premium photos include a thin gold border so it also appears in Activities. You can select mint or dark green instead. The Premium label, extra match border and score placeholder are preview guides only. The app’s actual crop can vary by device.
 
 | Language | File |
 | --- | --- |

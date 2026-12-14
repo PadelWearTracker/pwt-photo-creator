@@ -36,7 +36,7 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: #ffb511;
+  background: __GOLD__;
   color: #382800;
   font-weight: 750;
   pointer-events: none;
@@ -112,6 +112,10 @@
 @container (max-width: 339px) {
   .ppb .theme-grid { grid-template-columns: 1fr; }
 }
+.ppb .theme-grid:has(#ringGold:enabled){grid-template-columns:2fr 3fr}
+@container (max-width: 399px) {
+  .ppb .theme-grid:has(#ringGold:enabled) { grid-template-columns: 1fr; }
+}
 .ppb .theme-group{border:0;padding:0;margin:0;min-width:0}
 .ppb .theme-group legend{padding:0;margin-bottom:6px;font-size:12px;font-weight:600}
 .ppb .theme-group:disabled{opacity:.45}
@@ -121,6 +125,9 @@
 .ppb .theme-choice span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:53px;padding:6px 3px;border:1px solid transparent;border-radius:8px;color:var(--muted);font-size:11px;line-height:1.2;white-space:nowrap}
 .ppb .theme-choice i{display:block;width:13px;height:13px;border-radius:50%;border:1px solid #08382130;background:var(--mint)}
 .ppb .theme-choice .swatch-green{background:var(--green)}
+.ppb .theme-choice .swatch-gold{background:__GOLD__}
+.ppb .theme-choices:has(#ringGold:enabled){grid-template-columns:repeat(3,minmax(0,1fr))}
+.ppb .theme-choices:has(#ringGold:enabled) span{white-space:normal;text-align:center}
 .ppb .theme-choice input:checked+span{background:#fff;border-color:#08382165;color:var(--green);box-shadow:0 1px 3px #0838210c}
 .ppb .theme-choice input:focus-visible+span{outline:3px solid #37865b;outline-offset:2px}
 .ppb :is(.badge-position,.badge-size) .theme-choices{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -51,6 +51,7 @@
             }
           },
           "apothem": 435.40500673763256,
+          "band": 22.516660498395403,
           "photo_scale": 0.8495644984346443,
           "badges": {
             "small": {
@@ -95,10 +96,11 @@
           }
         },
         "hexagon": {
-          "apothem": 348,
+          "apothem": 361,
+          "band": 19,
           "match_apothem": 350,
           "activity_apothem": 357,
-          "photo_scale": 0.742,
+          "photo_scale": 0.78,
           "signature": {
             "x": 741,
             "y": 872,
@@ -115,55 +117,55 @@
             }
           },
           "badge": {
-            "cx": 289,
+            "cx": 282,
             "cy": 572,
-            "center_cy": 735,
+            "center_cy": 741,
             "r": 110,
             "rim": 8,
             "rim_r": 118,
             "mark": {
               "scale": 0.3363461538461539,
-              "x": 233.16653846153844,
+              "x": 226.16653846153844,
               "y": 502.03999999999996
             }
           },
           "badges": {
             "small": {
-              "cx": 281,
+              "cx": 274,
               "cy": 586,
-              "center_cy": 749,
+              "center_cy": 755,
               "r": 96,
               "rim": 8,
               "rim_r": 104,
               "mark": {
                 "scale": 0.2935384615384615,
-                "x": 232.2726153846154,
+                "x": 225.2726153846154,
                 "y": 524.944
               }
             },
             "medium": {
-              "cx": 289,
+              "cx": 282,
               "cy": 572,
-              "center_cy": 735,
+              "center_cy": 741,
               "r": 110,
               "rim": 8,
               "rim_r": 118,
               "mark": {
                 "scale": 0.3363461538461539,
-                "x": 233.16653846153844,
+                "x": 226.16653846153844,
                 "y": 502.03999999999996
               }
             },
             "large": {
-              "cx": 298,
+              "cx": 291,
               "cy": 557,
-              "center_cy": 720,
+              "center_cy": 726,
               "r": 125,
               "rim": 8,
               "rim_r": 133,
               "mark": {
                 "scale": 0.38221153846153844,
-                "x": 234.5528846153846,
+                "x": 227.5528846153846,
                 "y": 477.5
               }
             }
@@ -271,6 +273,7 @@
     "badge_position": "left",
     "badge_size": "medium",
     "ring": "mint",
+    "premium_ring": "gold",
     "background": "mint",
     "signature": "mint",
     "show_signature": true,
@@ -278,7 +281,8 @@
   },
   "colors": {
     "mint": "#E2EFE5",
-    "green": "#083821"
+    "green": "#083821",
+    "gold": "#FFB511"
   },
   "badges": {
     "small": {
