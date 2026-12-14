@@ -22,7 +22,7 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
         return { path: paths[0][1], width: Number(box[1]), height: Number(box[2]) };
     }
     const spec = JSON.parse(read('config.json'));
-    // The brand is configuration: a name, a file prefix, two colours and two
+    // The brand is configuration: a name, a file prefix, colours and two
     // single-path SVGs. Their source locations stay out of the published spec.
     const { mark_svg, wordmark_svg, ...brand } = spec.brand;
     if (!brand.name || !/^[a-z0-9-]+$/.test(brand.file_prefix)) throw new Error('Expected a brand name and a lowercase file prefix.');
@@ -42,6 +42,7 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
     for (const key of ['badge', 'ring', 'background', 'signature']) {
         if (!['mint', 'green'].includes(theme[key])) throw new Error(`Invalid ${key} theme.`);
     }
+    if (theme.premium_ring !== 'gold' || !spec.colors.gold) throw new Error('Default the Pista Premium frame to gold.');
     if (theme.badge_position !== 'left') throw new Error('Keep the left badge as the default.');
     if (theme.badge_size !== 'medium') throw new Error('Keep the medium badge as the default.');
     for (const key of ['show_signature', 'show_outline']) {
@@ -65,11 +66,18 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
     // Premium mask limits the badge while the wider one must exclude the type.
     const classic = pista.shapes.circle, hex = pista.shapes.hexagon;
     classic.apothem = p.r * pista.circle_scale - classic.inset;
-    classic.photo_scale = (classic.apothem - r.width * pista.circle_scale) / (p.r - r.width);
-    if (hex.photo_scale * p.r < (hex.apothem - r.width * pista.circle_scale) / pista.circle_scale) {
+    classic.band = r.width * pista.circle_scale;
+    classic.photo_scale = (classic.apothem - classic.band) / (p.r - r.width);
+    const smallerMask = Math.min(hex.match_apothem, hex.activity_apothem);
+    const largerMask = Math.max(hex.match_apothem, hex.activity_apothem);
+    // Extend the band past both crops, while keeping the badge inside both.
+    if (hex.apothem - hex.band >= smallerMask || hex.apothem - r.outer_edge.width * pista.circle_scale < largerMask) {
+        throw new Error('The Premium band must span both Pista thumbnail edges.');
+    }
+    if (hex.photo_scale * p.r < (hex.apothem - hex.band) / pista.circle_scale) {
         throw new Error('The portrait must cover both sides of the hexagon.');
     }
-    function prepareLayout(layout, limit, mask, band) {
+    function prepareLayout(layout, limit, mask, photoEdge) {
         const base = layout.badge, premium = layout === hex;
         const extent = (x, y) => premium ? Math.max(y, pista.circle_scale * x + y / 2) : Math.hypot(x, y);
         const dx = p.cx - base.cx, dy = base.cy - p.cy, distance = extent(dx, dy);
@@ -84,10 +92,10 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
             const cy = Math.round(base.cy - (premium ? growth : dy * growth / distance));
             const center_cy = p.cy + Math.floor(distance) - growth;
             const side = extent(p.cx - cx, cy - p.cy), center = center_cy - p.cy;
-            if (Math.max(side, center) + rim_r > limit || Math.min(side, center) + rim_r <= limit - band) {
+            if (Math.max(side, center) + rim_r > limit || Math.min(side, center) + rim_r <= photoEdge) {
                 throw new Error(`The complete ${size} badge must meet the frame from inside.`);
             }
-            if (premium && (cy + rim_r >= pista.premium_label_top || limit > hex.match_apothem || limit > hex.activity_apothem)) {
+            if (premium && cy + rim_r >= pista.premium_label_top) {
                 throw new Error('Keep the badge inside both thumbnails and above the Premium label.');
             }
             const scale = 2 * radius * m.height_ratio / markSvg.height;
@@ -105,9 +113,9 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
             throw new Error('Keep the bottom-right lettering and its optional panel outside the avatar.');
         }
     }
-    prepareLayout(spec, p.r, p.r, r.width);
-    prepareLayout(classic, classic.apothem, p.r * pista.circle_scale, r.width * pista.circle_scale);
-    prepareLayout(hex, hex.apothem, Math.max(hex.match_apothem, hex.activity_apothem), r.width * pista.circle_scale);
+    prepareLayout(spec, p.r, p.r, p.r - r.width);
+    prepareLayout(classic, classic.apothem, p.r * pista.circle_scale, classic.apothem - classic.band);
+    prepareLayout(hex, smallerMask, largerMask, hex.apothem - hex.band);
     const b = spec.badge, h = spec.signature, card = h.card;
     h.path = lettering;
     Object.assign(m, b.mark);
@@ -134,7 +142,7 @@ export function loadBuilder(directory = dirname(fileURLToPath(import.meta.url)))
             return escapeHtml(value.replaceAll('{app}', () => spec.platforms[spec.default_platform].label));
         });
     }
-    const palette = { __GREEN__: spec.colors.green, __MINT__: spec.colors.mint };
+    const palette = { __GREEN__: spec.colors.green, __MINT__: spec.colors.mint, __GOLD__: spec.colors.gold };
     const css = fill(read('src/builder.css'), palette);
     // `<` is escaped so the data can never close an inline script element.
     const data = value => JSON.stringify(value).replaceAll('<', '\\u003c');

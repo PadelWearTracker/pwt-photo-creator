@@ -11,6 +11,10 @@ const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.signature.path);
 const theme={...spec.theme};
 let platform=spec.default_platform,pistaShape=spec.platforms.pista.default_shape;
 const color=name=>spec.colors[name],opposite=name=>color(name==='mint'?'green':'mint');
+const premium=()=>platform==='pista'&&pistaShape==='hexagon';
+// The two circular layouts share their style. Only the Premium frame can be gold.
+const themeKey=key=>key==='ring'&&premium()?'premium_ring':key;
+const ring=()=>theme[themeKey('ring')];
 const app=()=>spec.platforms[platform].label;
 // Same width and height as the source. A photo stays a JPEG: as a PNG it weighs
 // several times its source (15-25 MB at 12 MP). Only a small PNG source stays a
@@ -80,7 +84,7 @@ function drawBadge(c,badges){
     const dx=spec.photo_circle.cx-b.cx;
     if(theme.badge_position==='right')c.translate(2*dx,0);
     if(theme.badge_position==='center')c.translate(dx,b.center_cy-b.cy);
-    fillCircle(c,b.cx,b.cy,b.rim_r,color(theme.ring));fillCircle(c,b.cx,b.cy,b.r,color(theme.badge));
+    fillCircle(c,b.cx,b.cy,b.rim_r,color(ring()));fillCircle(c,b.cx,b.cy,b.r,color(theme.badge));
     c.translate(m.x,m.y);c.scale(m.scale,m.scale);c.fillStyle=opposite(theme.badge);c.fill(path,'evenodd');c.restore();
 }
 function frame(c){
@@ -94,7 +98,7 @@ function pistaFrame(c,crop){
     const p=spec.platforms.pista,layout=p.shapes[pistaShape],scale=crop.side/size;
     if(theme.show_outline){
         const edge=spec.ring.outer_edge,width=edge.width*p.circle_scale;
-        c.save();pistaPath(c,crop,width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
+        c.save();pistaPath(c,crop,width/2);c.strokeStyle=opposite(ring());c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
     }
     c.save();c.translate(crop.x,crop.y);c.scale(scale,scale);drawBadge(c,layout.badges);c.restore();
 }
@@ -105,10 +109,10 @@ function render(canvas,withPlaceholder=true){
     // Scale the portrait around the import square, independently of the frame.
     c.fillStyle=color(theme.background);c.fillRect(0,0,width,height);
     if(platform==='pista'){
-        pistaPath(c,crop);c.fillStyle=color(theme.ring);c.fill();
+        pistaPath(c,crop);c.fillStyle=color(ring());c.fill();
     }
     c.save();
-    if(platform==='pista')pistaPath(c,crop,spec.ring.width*spec.platforms.pista.circle_scale);
+    if(platform==='pista')pistaPath(c,crop,spec.platforms.pista.shapes[pistaShape].band);
     else circle(c,portrait.x+portrait.side/2,portrait.y+portrait.side/2,portrait.side/2);
     c.clip();
     c.fillStyle=spec.colors.green;c.fillRect(0,0,width,height);
@@ -130,8 +134,7 @@ function render(canvas,withPlaceholder=true){
     else{c.save();c.translate(portrait.x,portrait.y);c.scale(portrait.side/size,portrait.side/size);frame(c);c.restore()}
     c.restore();
 }
-// All views sample the same finished composition. App labels and the gold
-// match border belong only to the previews and never enter the saved file.
+// All views sample the exported band. Only Match adds Pista's own outer border.
 function sample(c,rect){
     const {width,height}=sourceDimensions(),sx=fullPreview.width/width,sy=fullPreview.height/height;
     c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
@@ -143,7 +146,7 @@ function avatar(canvas,rect,hexagon,activity=false){
     if(hexagon){
         const p=spec.platforms.pista,hex=p.shapes.hexagon;
         if(!activity){
-            c.beginPath();hexagonPath(c,size/2,size/2,387/p.circle_scale,106);c.fillStyle='#ffb511';c.fill();
+            c.beginPath();hexagonPath(c,size/2,size/2,387/p.circle_scale,106);c.fillStyle=color('gold');c.fill();
         }
         const edge=activity?hex.activity_apothem:hex.match_apothem;
         c.beginPath();hexagonPath(c,size/2,size/2,edge/p.circle_scale,70);c.clip();
@@ -156,7 +159,7 @@ function update(){
     const ratio=Math.min(1,size/Math.max(width,height));
     fullPreview.width=Math.max(1,Math.round(width*ratio));fullPreview.height=Math.max(1,Math.round(height*ratio));
     render(fullPreview);
-    const pista=platform==='pista',hexagon=pista&&pistaShape==='hexagon',mode=pista?`pista_${pistaShape}`:platform;
+    const pista=platform==='pista',hexagon=premium(),mode=pista?`pista_${pistaShape}`:platform;
     const rect=hexagon?crop:portrait;
     avatar(hexagon?hexPreview:preview,rect,hexagon);
     if(pista){
@@ -214,7 +217,8 @@ function readyMessage(){
 function syncThemeControls(){
     for(const input of document.querySelectorAll('[data-platform]'))input.checked=platform===input.value;
     for(const input of document.querySelectorAll('[data-shape]'))input.checked=pistaShape===input.value;
-    for(const input of document.querySelectorAll('[data-theme]'))input.checked=theme[input.dataset.theme]===input.value;
+    $('ringGold').disabled=$('ringGold').parentElement.hidden=!premium();
+    for(const input of document.querySelectorAll('[data-theme]'))input.checked=theme[themeKey(input.dataset.theme)]===input.value;
     $('showSignature').checked=theme.show_signature;$('showOutline').checked=theme.show_outline;
     $('signatureOptions').disabled=!theme.show_signature;
 }
@@ -290,7 +294,7 @@ for(const input of document.querySelectorAll('[data-shape]'))input.addEventListe
     if(input.checked){pistaShape=input.value;refreshStyle()}
 });
 for(const input of document.querySelectorAll('[data-theme]'))input.addEventListener('change',()=>{
-    if(input.checked){theme[input.dataset.theme]=input.value;refreshStyle()}
+    if(input.checked){theme[themeKey(input.dataset.theme)]=input.value;refreshStyle()}
 });
 $('showSignature').addEventListener('change',e=>{theme.show_signature=e.target.checked;refreshStyle()});
 $('showOutline').addEventListener('change',e=>{theme.show_outline=e.target.checked;refreshStyle()});
