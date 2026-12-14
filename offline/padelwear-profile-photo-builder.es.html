@@ -160,10 +160,13 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 .ppb .platform-choice.theme-choice span{flex-direction:row;gap:9px;min-height:44px;white-space:normal}
 .ppb .platform-choice svg{width:20px;height:20px;flex:none}
 .ppb .platform-choice b{font-size:12px;font-weight:600;text-align:left}
-.ppb .themes { margin-top: 16px; border-top: 1px solid var(--line); }
+.ppb .themes { container-type: inline-size; margin-top: 16px; border-top: 1px solid var(--line); }
 .ppb .theme-reset{border:0;background:none;color:var(--muted);padding:6px 0;font-size:11px;text-decoration:underline;text-underline-offset:3px}
 .ppb .theme-reset:hover{color:var(--green)}
 .ppb .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@container (max-width: 339px) {
+  .ppb .theme-grid { grid-template-columns: 1fr; }
+}
 .ppb .theme-group{border:0;padding:0;margin:0;min-width:0}
 .ppb .theme-group legend{padding:0;margin-bottom:6px;font-size:12px;font-weight:600}
 .ppb .theme-group:disabled{opacity:.45}
