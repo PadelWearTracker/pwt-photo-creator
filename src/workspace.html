@@ -20,9 +20,9 @@
 <label class="theme-choice platform-choice"><input id="shapeHexagon" type="radio" name="pistaShape" data-shape value="hexagon"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.3a3.4 3.4 0 0 1 0 3.4l-3.1 5.4a3.4 3.4 0 0 1-2.9 1.7H9a3.4 3.4 0 0 1-2.9-1.7L3 13.7a3.4 3.4 0 0 1 0-3.4l3.1-5.4A3.4 3.4 0 0 1 9 3.2h6a3.4 3.4 0 0 1 2.9 1.7Z"/></svg><b>{{hexagon_note}}</b></span></label>
 </div></fieldset>
 <fieldset class="platform-selector badge-position"><legend>{{position_legend}}</legend><div class="theme-choices">
-<label class="theme-choice"><input id="positionLeft" type="radio" name="badgePosition" data-theme="badge_position" value="left"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7" cy="17" r="3"/></svg>{{position_left}}</span></label>
+<label class="theme-choice"><input id="positionLeft" type="radio" name="badgePosition" data-theme="badge_position" value="left" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7" cy="17" r="3"/></svg>{{position_left}}</span></label>
 <label class="theme-choice"><input id="positionCenter" type="radio" name="badgePosition" data-theme="badge_position" value="center"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="19" r="3"/></svg>{{position_center}}</span></label>
-<label class="theme-choice"><input id="positionRight" type="radio" name="badgePosition" data-theme="badge_position" value="right" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="17" cy="17" r="3"/></svg>{{position_right}}</span></label>
+<label class="theme-choice"><input id="positionRight" type="radio" name="badgePosition" data-theme="badge_position" value="right"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="17" cy="17" r="3"/></svg>{{position_right}}</span></label>
 </div></fieldset>
 <fieldset class="platform-selector badge-size"><legend>{{size_legend}}</legend><div class="theme-choices">
 <label class="theme-choice"><input id="sizeSmall" type="radio" name="badgeSize" data-theme="badge_size" value="small"><span>{{size_small}}</span></label>
@@ -58,11 +58,25 @@
 </div>
 <div class="previews">
 <h2 id="profileTitle">{{title_playtomic}}</h2>
-<div class="avatar-preview" id="circlePreviewGroup">
-<div class="canvas-wrap avatar-wrap"><canvas id="preview" width="__PROFILE_CANVAS__" height="__PROFILE_CANVAS__" role="img" aria-label="{{circle_alt}}"></canvas></div>
+<div class="profile-layout">
+<div id="profileGroup" hidden>
+<div class="profile-view">
+<canvas id="profilePreview" width="864" height="922" role="img" aria-label="{{open_profile}}"></canvas>
+<span class="premium-pill" id="premiumPreview" aria-hidden="true" hidden>PREMIUM</span>
 </div>
-<div class="avatar-preview" id="hexPreviewGroup" hidden>
-<div class="premium-avatar"><div class="canvas-wrap avatar-wrap hexagon-wrap"><canvas id="hexPreview" width="__PROFILE_CANVAS__" height="__PROFILE_CANVAS__" role="img" aria-label="{{hex_alt}}"></canvas></div><span class="premium-pill" id="premiumPreview" aria-hidden="true">PREMIUM</span></div>
+<span>{{open_profile}}</span>
+</div>
+<div id="avatarSamples">
+<div class="avatar-preview">
+<div class="avatar-wrap" id="circlePreviewGroup"><canvas id="preview" width="__PROFILE_CANVAS__" height="__PROFILE_CANVAS__" role="img" aria-label="{{circle_alt}}"></canvas></div>
+<div class="hexagon-wrap" id="hexPreviewGroup" hidden><canvas id="hexPreview" width="__PROFILE_CANVAS__" height="__PROFILE_CANVAS__" role="img" aria-label="{{hex_alt}}"></canvas></div>
+<span id="matchCaption" hidden>{{match_preview}}</span>
+</div>
+<div id="activitiesGroup" hidden>
+<div class="activity-view"><canvas id="activityPreview" width="320" height="320" role="img" aria-label="{{activities_preview}}"></canvas><span aria-hidden="true">•••</span></div>
+<span>{{activities_preview}}</span>
+</div>
+</div>
 </div>
 <p class="export-note" id="platformNote"></p>
 <button class="download" id="download" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="downloadLabel">{{download}}</span></button>

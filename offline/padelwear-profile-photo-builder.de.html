@@ -71,6 +71,7 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 }
 .ppb .pick, .ppb .previews { min-width: 0; padding: clamp(20px, 3vw, 36px); }
 .ppb .previews {
+  container-type: inline-size;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -78,24 +79,32 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
   background: #edf2eb;
 }
 .ppb .previews h2 { margin: 0 0 16px; font-size: 16px; font-weight: 650; letter-spacing: 0; }
-.ppb .avatar-preview { width: min(100%, 300px); }
-.ppb .avatar-wrap { aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
-.ppb .hexagon-wrap { border-radius: 0; }
-.ppb .premium-avatar { position: relative; margin-bottom: 6%; }
-.ppb .premium-pill {
+.ppb .profile-layout { width: min(100%, 300px); font-size: 12px; font-weight: 600; text-align: center; }
+@container (min-width: 436px) {
+  .ppb .profile-layout:has(.pista) { width: min(100%, 570px); display: grid; grid-template-columns: 2.2fr 1fr; gap: 12px; align-items: center; }
+  .ppb .profile-layout #avatarSamples.pista { grid-template-columns: 1fr; gap: 14px; margin-top: 0; }
+}
+.ppb .profile-view { position: relative; overflow: hidden; border-radius: 14px; margin-bottom: 5px; container-type: inline-size; }
+.ppb .profile-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 65%, #1623330d 75%, #162333ad); }
+.ppb .premium-pill, .ppb .activity-view span {
   position: absolute;
-  inset: auto 7% -6%;
-  height: 22%;
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: #7562dc;
-  color: #fff;
-  font-size: clamp(13px, 2vw, 22px);
+  background: #ffb511;
+  color: #382800;
   font-weight: 750;
-  letter-spacing: .03em;
   pointer-events: none;
 }
+.ppb .premium-pill { left: 3.8%; top: 72.2%; width: 27%; height: 6.2%; z-index: 1; font-size: 4.1cqw; }
+.ppb #avatarSamples.pista { display: grid; grid-template-columns: 1fr 1fr; align-items: end; margin-top: 12px; }
+.ppb .avatar-wrap, .ppb .round { border-radius: 50%; overflow: hidden; }
+.ppb .pista :is(.avatar-wrap,.hexagon-wrap,.activity-view) { width: 60%; margin: 0 auto 5px; }
+.ppb .pista .hexagon-wrap { width: 72%; margin-bottom: -4%; }
+.ppb .activity-view { position: relative; transform: translateX(-15%); }
+.ppb .activity-view:has(canvas:not(.round)) { width: 72%; margin-bottom: -4%; }
+.ppb .activity-view span { inset: 58% -36% 4% 62%; letter-spacing: .14em; }
+.ppb .activity-view:has(canvas:not(.round)) span { inset: 56% -22% 13% 60%; }
 .ppb canvas { display: block; width: 100%; height: auto; }
 .ppb details > summary {
   cursor: pointer;
@@ -184,7 +193,7 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 .ppb noscript p{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px}
 @media (max-width: 760px) {
   .ppb .workspace { grid-template-columns: minmax(0, 1fr); }
-  .ppb .avatar-preview { width: min(100%, 200px); }
+  .ppb .profile-layout:not(:has(.pista)) { width: min(100%, 200px); }
   .ppb .pick { padding-bottom: 8px; }
   .ppb .upload { padding: 16px 12px; }
   .ppb .upload strong { width: 100%; padding-inline: 12px; }
@@ -223,9 +232,9 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 <label class="theme-choice platform-choice"><input id="shapeHexagon" type="radio" name="pistaShape" data-shape value="hexagon"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M21 10.3a3.4 3.4 0 0 1 0 3.4l-3.1 5.4a3.4 3.4 0 0 1-2.9 1.7H9a3.4 3.4 0 0 1-2.9-1.7L3 13.7a3.4 3.4 0 0 1 0-3.4l3.1-5.4A3.4 3.4 0 0 1 9 3.2h6a3.4 3.4 0 0 1 2.9 1.7Z"/></svg><b>Premium</b></span></label>
 </div></fieldset>
 <fieldset class="platform-selector badge-position"><legend>Position des PWT-Logos</legend><div class="theme-choices">
-<label class="theme-choice"><input id="positionLeft" type="radio" name="badgePosition" data-theme="badge_position" value="left"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7" cy="17" r="3"/></svg>Links</span></label>
+<label class="theme-choice"><input id="positionLeft" type="radio" name="badgePosition" data-theme="badge_position" value="left" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="7" cy="17" r="3"/></svg>Links</span></label>
 <label class="theme-choice"><input id="positionCenter" type="radio" name="badgePosition" data-theme="badge_position" value="center"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="19" r="3"/></svg>Mitte</span></label>
-<label class="theme-choice"><input id="positionRight" type="radio" name="badgePosition" data-theme="badge_position" value="right" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="17" cy="17" r="3"/></svg>Rechts</span></label>
+<label class="theme-choice"><input id="positionRight" type="radio" name="badgePosition" data-theme="badge_position" value="right"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="17" cy="17" r="3"/></svg>Rechts</span></label>
 </div></fieldset>
 <fieldset class="platform-selector badge-size"><legend>Größe des PWT-Logos</legend><div class="theme-choices">
 <label class="theme-choice"><input id="sizeSmall" type="radio" name="badgeSize" data-theme="badge_size" value="small"><span>Klein</span></label>
@@ -247,13 +256,13 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 <label class="theme-choice"><input id="backgroundMint" type="radio" name="backgroundTheme" data-theme="background" value="mint" checked><span><i aria-hidden="true"></i>Mintgrün</span></label>
 <label class="theme-choice"><input id="backgroundGreen" type="radio" name="backgroundTheme" data-theme="background" value="green"><span><i class="swatch-green" aria-hidden="true"></i>Dunkelgrün</span></label>
 </div></fieldset>
-<fieldset class="theme-group" id="signatureOptions"><legend>Logo und Name</legend><div class="theme-choices">
+<fieldset class="theme-group" id="signatureOptions"><legend>App-Name</legend><div class="theme-choices">
 <label class="theme-choice"><input id="signatureMint" type="radio" name="signatureTheme" data-theme="signature" value="mint" checked><span><i aria-hidden="true"></i>Mintgrün</span></label>
 <label class="theme-choice"><input id="signatureGreen" type="radio" name="signatureTheme" data-theme="signature" value="green"><span><i class="swatch-green" aria-hidden="true"></i>Dunkelgrün</span></label>
 </div></fieldset>
 </div>
 <div class="theme-options">
-<label class="theme-option"><input id="showSignature" type="checkbox" checked>Signatur in der Ecke</label>
+<label class="theme-option"><input id="showSignature" type="checkbox" checked>Name unten rechts</label>
 <label class="theme-option"><input id="showOutline" type="checkbox" checked>Dünne Außenlinie</label>
 </div>
 <button class="theme-reset" id="resetTheme" type="button">Stil zurücksetzen</button>
@@ -261,11 +270,25 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 </div>
 <div class="previews">
 <h2 id="profileTitle">In Playtomic</h2>
-<div class="avatar-preview" id="circlePreviewGroup">
-<div class="canvas-wrap avatar-wrap"><canvas id="preview" width="1024" height="1024" role="img" aria-label="Runde Vorschau des automatischen Bildausschnitts für Playtomic."></canvas></div>
+<div class="profile-layout">
+<div id="profileGroup" hidden>
+<div class="profile-view">
+<canvas id="profilePreview" width="864" height="922" role="img" aria-label="Geöffnetes Profil"></canvas>
+<span class="premium-pill" id="premiumPreview" aria-hidden="true" hidden>PREMIUM</span>
 </div>
-<div class="avatar-preview" id="hexPreviewGroup" hidden>
-<div class="premium-avatar"><div class="canvas-wrap avatar-wrap hexagon-wrap"><canvas id="hexPreview" width="1024" height="1024" role="img" aria-label="Vorschau des abgerundeten sechseckigen Avatars für Pista Premium."></canvas></div><span class="premium-pill" id="premiumPreview" aria-hidden="true">PREMIUM</span></div>
+<span>Geöffnetes Profil</span>
+</div>
+<div id="avatarSamples">
+<div class="avatar-preview">
+<div class="avatar-wrap" id="circlePreviewGroup"><canvas id="preview" width="1024" height="1024" role="img" aria-label="Runde Vorschau des automatischen Bildausschnitts für Playtomic."></canvas></div>
+<div class="hexagon-wrap" id="hexPreviewGroup" hidden><canvas id="hexPreview" width="1024" height="1024" role="img" aria-label="Vorschau des abgerundeten sechseckigen Avatars für Pista Premium."></canvas></div>
+<span id="matchCaption" hidden>Spiel</span>
+</div>
+<div id="activitiesGroup" hidden>
+<div class="activity-view"><canvas id="activityPreview" width="320" height="320" role="img" aria-label="Aktivitäten"></canvas><span aria-hidden="true">•••</span></div>
+<span>Aktivitäten</span>
+</div>
+</div>
 </div>
 <p class="export-note" id="platformNote"></p>
 <button class="download" id="download" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="downloadLabel">Foto herunterladen</span></button>
@@ -284,7 +307,7 @@ h1{font-size:clamp(30px,4.2vw,46px);font-weight:650;letter-spacing:-.045em;line-
 </main>
 <script>
 'use strict';
-const spec={"brand":{"name":"PadelWear Tracker","file_prefix":"padelwear"},"default_language":"fr","canvas":1024,"default_platform":"playtomic","platforms":{"playtomic":{"label":"Playtomic","circle_scale":1,"vertical_align":"top"},"pista":{"label":"Pista","circle_scale":0.8660254037844386,"vertical_align":"center","default_shape":"circle","hex_corner_radius":124,"premium_label_top":820,"shapes":{"circle":{"inset":8,"badge":{"cx":765,"cy":692,"center_cy":822,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":709.1665384615385,"y":622.04}},"badges":{"small":{"cx":776,"cy":700,"center_cy":836,"r":96,"rim":8,"rim_r":104,"mark":{"scale":0.2935384615384615,"x":727.2726153846154,"y":638.944}},"medium":{"cx":765,"cy":692,"center_cy":822,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":709.1665384615385,"y":622.04}},"large":{"cx":752,"cy":683,"center_cy":807,"r":125,"rim":8,"rim_r":133,"mark":{"scale":0.38221153846153844,"x":688.5528846153846,"y":603.5}}}},"hexagon":{"inset":40,"badge":{"cx":742,"cy":670,"center_cy":694,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":686.1665384615385,"y":600.04}},"badges":{"small":{"cx":754,"cy":678,"center_cy":708,"r":96,"rim":8,"rim_r":104,"mark":{"scale":0.2935384615384615,"x":705.2726153846154,"y":616.944}},"medium":{"cx":742,"cy":670,"center_cy":694,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":686.1665384615385,"y":600.04}},"large":{"cx":730,"cy":662,"center_cy":679,"r":125,"rim":8,"rim_r":133,"mark":{"scale":0.38221153846153844,"x":666.5528846153846,"y":582.5}}}}},"hex_points":[[1,0],[0.5,0.8660254037844386],[-0.5,0.8660254037844386],[-1,0],[-0.5,-0.8660254037844386],[0.5,-0.8660254037844386]]}},"photo_circle":{"cx":512,"cy":512,"r":512},"placeholder":{"gradient":["#d2dfd0","#9ab79c"],"fill":"#f2f5ed","head":{"cx":490,"cy":340,"r":115},"body":"M 238 850 V 796 C 238 640 335 535 490 535 C 645 535 742 640 742 796 V 850 Z"},"ring":{"width":26,"outer_edge":{"width":3,"opacity":0.23,"r":510.5},"r":499},"badge":{"cx":768,"cy":768,"center_cy":874,"r":129,"rim":8,"rim_r":137,"mark":{"scale":0.3944423076923077,"x":702.5225769230769,"y":685.956}},"badge_scales":{"small":1,"medium":1.15,"large":1.3},"mark":{"height_ratio":0.636,"path":"M 0 281 H 41 V 356.5 Q 41 358.5 43 357 L 91 316 C 100 308.5 111 307.5 119 315.5 L 155 363 Q 158 367.5 161 364.5 L 249 285 Q 257 278 265 278 L 315 276 Q 323 276 328 280 Q 332 284 328 290 L 305 312 Q 301 315 295 315 H 278 Q 273 315 269 318 L 168 409.5 Q 162 415 154 415 Q 145 416 140 409 L 103 359 Q 101.5 357 100 358.5 L 43 407 Q 35 413 26 413 C 11.5 413 0 402 0 387 Z M 0 229 H 87.5 A 19.5 19.5 0 0 1 87.5 268 H 0 Z M 125.2 95 A 13.3 13.3 0 1 0 151.8 95 A 13.3 13.3 0 1 0 125.2 95 Z M 170.2 95 A 13.3 13.3 0 1 0 196.8 95 A 13.3 13.3 0 1 0 170.2 95 Z M 215.2 95 A 13.3 13.3 0 1 0 241.8 95 A 13.3 13.3 0 1 0 215.2 95 Z M 97.7 137 A 13.3 13.3 0 1 0 124.3 137 A 13.3 13.3 0 1 0 97.7 137 Z M 145.7 137 A 13.3 13.3 0 1 0 172.3 137 A 13.3 13.3 0 1 0 145.7 137 Z M 195.2 137 A 13.3 13.3 0 1 0 221.8 137 A 13.3 13.3 0 1 0 195.2 137 Z M 114.2 179.5 A 13.3 13.3 0 1 0 140.8 179.5 A 13.3 13.3 0 1 0 114.2 179.5 Z M 162.2 179.5 A 13.3 13.3 0 1 0 188.8 179.5 A 13.3 13.3 0 1 0 162.2 179.5 Z M 144 0 H 217 C 280 0 331 49 331 120 C 331 166 306 207 259 239 L 219 259 L 167 306.5 C 159 314 147 312 140 303 C 133 294 135 283.5 143 276.5 L 196 228 C 200 225 203 223 207 221 C 227 211.5 242 205 255 195 C 279 175 291 151 291 123 C 291 81 262 39 220 39 H 144 C 88 39 41 82 41 138 V 216 H 0 V 143 C 0 64 64 0 144 0 Z","scale":0.3944423076923077,"x":702.5225769230769,"y":685.956},"header":{"x":24,"y":20,"width":208,"card":{"x":12,"y":12,"width":230,"height":60,"radius":12},"path":"M 0 281 H 41 V 356.5 Q 41 358.5 43 357 L 91 316 C 100 308.5 111 307.5 119 315.5 L 155 363 Q 158 367.5 161 364.5 L 249 285 Q 257 278 265 278 L 315 276 Q 323 276 328 280 Q 332 284 328 290 L 305 312 Q 301 315 295 315 H 278 Q 273 315 269 318 L 168 409.5 Q 162 415 154 415 Q 145 416 140 409 L 103 359 Q 101.5 357 100 358.5 L 43 407 Q 35 413 26 413 C 11.5 413 0 402 0 387 Z M 0 229 H 87.5 A 19.5 19.5 0 0 1 87.5 268 H 0 Z M 125.2 95 A 13.3 13.3 0 1 0 151.8 95 A 13.3 13.3 0 1 0 125.2 95 Z M 170.2 95 A 13.3 13.3 0 1 0 196.8 95 A 13.3 13.3 0 1 0 170.2 95 Z M 215.2 95 A 13.3 13.3 0 1 0 241.8 95 A 13.3 13.3 0 1 0 215.2 95 Z M 97.7 137 A 13.3 13.3 0 1 0 124.3 137 A 13.3 13.3 0 1 0 97.7 137 Z M 145.7 137 A 13.3 13.3 0 1 0 172.3 137 A 13.3 13.3 0 1 0 145.7 137 Z M 195.2 137 A 13.3 13.3 0 1 0 221.8 137 A 13.3 13.3 0 1 0 195.2 137 Z M 114.2 179.5 A 13.3 13.3 0 1 0 140.8 179.5 A 13.3 13.3 0 1 0 114.2 179.5 Z M 162.2 179.5 A 13.3 13.3 0 1 0 188.8 179.5 A 13.3 13.3 0 1 0 162.2 179.5 Z M 144 0 H 217 C 280 0 331 49 331 120 C 331 166 306 207 259 239 L 219 259 L 167 306.5 C 159 314 147 312 140 303 C 133 294 135 283.5 143 276.5 L 196 228 C 200 225 203 223 207 221 C 227 211.5 242 205 255 195 C 279 175 291 151 291 123 C 291 81 262 39 220 39 H 144 C 88 39 41 82 41 138 V 216 H 0 V 143 C 0 64 64 0 144 0 Z M 1197 317 L 1197 375 L 1207 376 L 1210 374 L 1210 353 L 1212 351 L 1237 351 L 1242 354 L 1259 375 L 1272 375 L 1273 374 L 1252 347 L 1252 345 L 1273 318 L 1273 316 L 1259 316 L 1243 337 L 1236 341 L 1211 340 L 1210 339 L 1210 317 L 1209 316 L 1198 316 Z M 1476 317 L 1474 323 L 1474 344 L 1475 345 L 1474 373 L 1476 376 L 1487 375 L 1488 366 L 1487 336 L 1489 327 L 1535 327 L 1537 328 L 1540 332 L 1540 342 L 1537 346 L 1500 347 L 1499 355 L 1504 358 L 1521 359 L 1536 375 L 1551 375 L 1551 373 L 1538 359 L 1548 354 L 1553 343 L 1552 326 L 1546 318 L 1535 315 L 1529 316 L 1481 315 Z M 1340 320 L 1337 325 L 1336 330 L 1336 361 L 1337 366 L 1342 373 L 1351 376 L 1355 375 L 1406 376 L 1409 375 L 1409 366 L 1407 364 L 1352 364 L 1349 360 L 1350 351 L 1367 351 L 1368 350 L 1402 351 L 1404 349 L 1402 340 L 1350 340 L 1349 331 L 1352 327 L 1408 327 L 1409 326 L 1409 316 L 1352 315 L 1346 316 Z M 1061 322 L 1058 328 L 1057 334 L 1057 357 L 1059 366 L 1065 373 L 1074 376 L 1130 375 L 1130 365 L 1129 364 L 1076 364 L 1070 358 L 1070 334 L 1074 328 L 1076 327 L 1129 327 L 1130 326 L 1130 316 L 1075 315 L 1067 317 Z M 912 374 L 916 376 L 926 375 L 934 361 L 977 361 L 985 375 L 998 375 L 998 372 L 972 322 L 964 316 L 951 315 L 943 318 L 938 324 Z M 940 348 L 947 333 L 953 327 L 958 327 L 962 330 L 971 347 L 970 349 L 966 350 L 950 350 Z M 777 317 L 775 321 L 775 374 L 776 375 L 788 375 L 788 329 L 790 327 L 836 327 L 841 331 L 841 343 L 838 346 L 835 347 L 800 347 L 799 354 L 804 358 L 820 358 L 837 375 L 852 375 L 852 373 L 839 359 L 849 354 L 854 345 L 854 328 L 851 322 L 847 318 L 837 315 L 815 315 L 814 316 L 794 315 Z M 639 317 L 640 327 L 667 327 L 669 329 L 669 374 L 671 376 L 682 375 L 682 329 L 684 327 L 711 327 L 712 326 L 712 316 L 708 315 L 695 315 L 694 316 L 642 315 Z M 1709 138 L 1707 142 L 1707 245 L 1708 247 L 1730 247 L 1732 245 L 1732 160 L 1733 159 L 1807 159 L 1810 160 L 1815 166 L 1815 177 L 1810 183 L 1808 184 L 1757 184 L 1754 188 L 1754 192 L 1809 246 L 1811 247 L 1838 247 L 1839 246 L 1836 240 L 1803 208 L 1805 206 L 1815 206 L 1825 202 L 1832 196 L 1838 186 L 1840 174 L 1838 157 L 1835 151 L 1826 142 L 1815 137 L 1805 136 L 1746 136 L 1745 137 L 1716 136 Z M 1528 243 L 1528 247 L 1553 247 L 1556 245 L 1601 166 L 1604 163 L 1607 163 L 1652 245 L 1655 247 L 1680 247 L 1681 245 L 1626 145 L 1621 140 L 1615 137 L 1605 136 L 1593 138 L 1587 142 L 1583 147 Z M 1377 147 L 1371 160 L 1371 224 L 1375 234 L 1379 239 L 1386 244 L 1394 247 L 1504 247 L 1505 246 L 1506 227 L 1504 225 L 1402 225 L 1396 220 L 1396 204 L 1397 203 L 1498 203 L 1500 202 L 1501 183 L 1499 181 L 1397 181 L 1396 180 L 1396 165 L 1402 159 L 1503 159 L 1506 156 L 1505 137 L 1502 136 L 1468 136 L 1467 137 L 1398 136 L 1387 139 Z M 1168 138 L 1168 142 L 1184 194 L 1196 238 L 1202 245 L 1207 247 L 1216 247 L 1220 245 L 1229 235 L 1258 194 L 1262 197 L 1296 245 L 1301 247 L 1309 247 L 1319 241 L 1323 232 L 1332 197 L 1349 142 L 1349 138 L 1347 136 L 1325 137 L 1322 140 L 1304 205 L 1301 209 L 1275 175 L 1274 172 L 1268 166 L 1263 164 L 1253 164 L 1247 167 L 1219 206 L 1215 208 L 1210 196 L 1195 140 L 1192 137 L 1188 136 L 1175 136 Z M 1041 138 L 1041 230 L 1043 236 L 1049 243 L 1058 247 L 1164 247 L 1166 245 L 1166 227 L 1164 225 L 1070 225 L 1067 224 L 1065 215 L 1066 211 L 1066 139 L 1062 136 L 1045 136 Z M 884 148 L 879 160 L 879 224 L 882 233 L 890 242 L 902 247 L 1010 247 L 1011 246 L 1012 232 L 1010 225 L 910 225 L 906 223 L 903 218 L 903 204 L 904 203 L 1004 203 L 1006 201 L 1006 183 L 1004 181 L 905 181 L 903 179 L 903 166 L 910 159 L 1009 159 L 1012 156 L 1011 137 L 1007 136 L 973 136 L 972 137 L 969 136 L 951 136 L 950 137 L 948 136 L 906 136 L 893 140 Z M 720 140 L 720 245 L 722 247 L 822 247 L 836 242 L 847 232 L 851 225 L 854 215 L 854 167 L 849 153 L 838 142 L 830 138 L 820 136 L 798 136 L 797 137 L 793 136 L 783 137 L 778 136 L 726 136 Z M 745 160 L 746 159 L 816 159 L 823 162 L 827 166 L 829 171 L 829 212 L 827 217 L 821 223 L 815 225 L 746 225 L 745 224 Z M 543 244 L 544 247 L 569 247 L 573 243 L 619 163 L 623 163 L 668 245 L 671 247 L 696 247 L 697 246 L 695 240 L 686 226 L 679 211 L 674 204 L 645 150 L 637 140 L 626 136 L 611 137 L 605 140 L 600 145 Z M 406 246 L 407 247 L 429 247 L 430 246 L 430 204 L 432 202 L 439 202 L 460 206 L 513 206 L 522 204 L 530 200 L 538 191 L 542 181 L 542 161 L 536 148 L 530 142 L 522 138 L 510 136 L 456 136 L 455 137 L 410 136 L 406 138 L 406 152 L 410 157 L 414 159 L 511 159 L 518 165 L 518 177 L 513 183 L 509 184 L 411 184 L 409 185 L 406 189 Z","scale":0.11298207495926127,"height":47.000543183052685},"theme":{"badge":"mint","badge_position":"right","badge_size":"medium","ring":"mint","background":"mint","signature":"mint","show_signature":true,"show_outline":true},"colors":{"mint":"#E2EFE5","green":"#083821"},"badges":{"small":{"cx":780,"cy":780,"center_cy":891,"r":112,"rim":8,"rim_r":120,"mark":{"scale":0.3424615384615385,"x":723.1513846153846,"y":708.768}},"medium":{"cx":768,"cy":768,"center_cy":874,"r":129,"rim":8,"rim_r":137,"mark":{"scale":0.3944423076923077,"x":702.5225769230769,"y":685.956}},"large":{"cx":756,"cy":756,"center_cy":857,"r":146,"rim":8,"rim_r":154,"mark":{"scale":0.4464230769230769,"x":681.8937692307693,"y":663.144}}}},strings={"fr":{"download":"Télécharger la photo","save":"Enregistrer la photo","circle_alt":"Aperçu circulaire du cadrage automatique pour {app}.","title_playtomic":"Dans Playtomic","title_pista_circle":"Dans Pista · Cercle","title_pista_hexagon":"Dans Pista · Hexagone","note_pista_circle":"À l’import, gardez le cadrage proposé par Pista.","note_pista_hexagon":"Le label Premium est ajouté par Pista.","status_loading":"Préparation automatique de votre photo…","status_style":"Préparation de votre style…","status_ready":"Votre photo est prête.","status_reduced":"Votre photo est prête. Très grande image : réduite à {width} × {height}, mêmes proportions.","status_export_failed":"Impossible de préparer cette image. Réessayez ou choisissez une photo plus petite.","status_open_failed":"Impossible d’ouvrir cette image. Essayez une photo en JPG ou PNG.","status_downloaded":"Photo téléchargée.","status_shared":"Dans Photos, votre image est prête pour {app}."},"en":{"download":"Download the photo","save":"Save the photo","circle_alt":"Circular preview of the automatic framing for {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Circle","title_pista_hexagon":"In Pista · Hexagon","note_pista_circle":"Keep the suggested crop when importing into Pista.","note_pista_hexagon":"Pista adds the Premium label.","status_loading":"Preparing your photo…","status_style":"Preparing your style…","status_ready":"Your photo is ready.","status_reduced":"Your photo is ready. Very large image: reduced to {width} × {height}, same proportions.","status_export_failed":"This image could not be prepared. Try again or choose a smaller photo.","status_open_failed":"This image could not be opened. Try a JPG or PNG photo.","status_downloaded":"Photo downloaded.","status_shared":"In Photos, your image is ready for {app}."},"es":{"download":"Descargar la foto","save":"Guardar la foto","circle_alt":"Vista previa circular del encuadre automático para {app}.","title_playtomic":"En Playtomic","title_pista_circle":"En Pista · Círculo","title_pista_hexagon":"En Pista · Hexágono","note_pista_circle":"Al importar la imagen en Pista, conserve el recorte sugerido.","note_pista_hexagon":"Pista añade la etiqueta Premium.","status_loading":"Preparando su foto…","status_style":"Preparando su estilo…","status_ready":"Su foto está lista.","status_reduced":"Su foto está lista. Por su gran tamaño, se ha reducido a {width} × {height} manteniendo las proporciones.","status_export_failed":"No se ha podido preparar la imagen. Inténtelo de nuevo o elija una foto más pequeña.","status_open_failed":"No se ha podido abrir la imagen. Pruebe con una foto JPG o PNG.","status_downloaded":"Foto descargada.","status_shared":"Su imagen ya está en Fotos, lista para usarla en {app}."},"pt-PT":{"download":"Transferir a fotografia","save":"Guardar a fotografia","circle_alt":"Pré-visualização circular do enquadramento automático para {app}.","title_playtomic":"No Playtomic","title_pista_circle":"No Pista · Círculo","title_pista_hexagon":"No Pista · Hexágono","note_pista_circle":"Ao importar a imagem no Pista, mantenha o recorte sugerido.","note_pista_hexagon":"O Pista acrescenta a etiqueta Premium.","status_loading":"A preparar a sua fotografia…","status_style":"A preparar o seu estilo…","status_ready":"A sua fotografia está pronta.","status_reduced":"A sua fotografia está pronta. Por ser muito grande, foi reduzida para {width} × {height}, mantendo as proporções.","status_export_failed":"Não foi possível preparar a imagem. Tente novamente ou escolha uma fotografia mais pequena.","status_open_failed":"Não foi possível abrir a imagem. Experimente uma fotografia JPG ou PNG.","status_downloaded":"Fotografia transferida.","status_shared":"A sua imagem está na aplicação Fotografias, pronta para usar em {app}."},"it":{"download":"Scaricare la foto","save":"Salvare la foto","circle_alt":"Anteprima circolare dell’inquadratura automatica per {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Cerchio","title_pista_hexagon":"In Pista · Esagono","note_pista_circle":"Quando si importa l’immagine in Pista, mantenere il ritaglio proposto.","note_pista_hexagon":"Pista aggiunge l’etichetta Premium.","status_loading":"Preparazione della foto…","status_style":"Preparazione dello stile…","status_ready":"La foto è pronta.","status_reduced":"La foto è pronta. L’immagine era molto grande ed è stata ridotta a {width} × {height} mantenendo le proporzioni.","status_export_failed":"Impossibile preparare l’immagine. Riprovare o scegliere una foto più piccola.","status_open_failed":"Impossibile aprire l’immagine. Provare con una foto JPG o PNG.","status_downloaded":"Foto scaricata.","status_shared":"La Sua immagine è in Foto, pronta per {app}."},"de":{"download":"Foto herunterladen","save":"Foto sichern","circle_alt":"Runde Vorschau des automatischen Bildausschnitts für {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Kreis","title_pista_hexagon":"In Pista · Sechseck","note_pista_circle":"Behalten Sie beim Import in Pista den vorgeschlagenen Bildausschnitt bei.","note_pista_hexagon":"Pista fügt die Premium-Kennzeichnung hinzu.","status_loading":"Ihr Foto wird vorbereitet …","status_style":"Ihr Stil wird vorbereitet …","status_ready":"Ihr Foto ist fertig.","status_reduced":"Ihr Foto ist fertig. Das sehr große Bild wurde bei gleichem Seitenverhältnis auf {width} × {height} verkleinert.","status_export_failed":"Das Bild konnte nicht vorbereitet werden. Versuchen Sie es erneut oder wählen Sie ein kleineres Foto.","status_open_failed":"Das Bild konnte nicht geöffnet werden. Versuchen Sie es mit einem JPG- oder PNG-Foto.","status_downloaded":"Foto heruntergeladen.","status_shared":"Ihr Bild ist in „Fotos“ und kann in {app} verwendet werden."}};
+const spec={"brand":{"name":"PadelWear Tracker","file_prefix":"padelwear"},"default_language":"fr","canvas":1024,"default_platform":"playtomic","platforms":{"playtomic":{"label":"Playtomic","circle_scale":1,"vertical_align":"top"},"pista":{"label":"Pista","circle_scale":0.8660254037844386,"vertical_align":"center","default_shape":"circle","hex_corner_radius":76,"premium_label_top":721,"shapes":{"circle":{"inset":8,"signature":{"x":761,"y":905,"width":196,"scale":0.13668061366806136,"tx":705.5076708507671,"ty":886.4114365411436,"card":{"x":753,"y":897,"width":212,"height":48.80334728033473,"radius":8}},"badge":{"cx":259,"cy":692,"center_cy":822,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":203.16653846153844,"y":622.04}},"apothem":435.40500673763256,"photo_scale":0.8495644984346443,"badges":{"small":{"cx":248,"cy":700,"center_cy":836,"r":96,"rim":8,"rim_r":104,"mark":{"scale":0.2935384615384615,"x":199.2726153846154,"y":638.944}},"medium":{"cx":259,"cy":692,"center_cy":822,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":203.16653846153844,"y":622.04}},"large":{"cx":272,"cy":683,"center_cy":807,"r":125,"rim":8,"rim_r":133,"mark":{"scale":0.38221153846153844,"x":208.5528846153846,"y":603.5}}}},"hexagon":{"apothem":348,"match_apothem":350,"activity_apothem":357,"photo_scale":0.742,"signature":{"x":741,"y":872,"width":160,"scale":0.11157601115760112,"tx":695.7001394700139,"ty":856.8256624825663,"card":{"x":733,"y":864,"width":176,"height":42.77824267782427,"radius":8}},"badge":{"cx":289,"cy":572,"center_cy":735,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":233.16653846153844,"y":502.03999999999996}},"badges":{"small":{"cx":281,"cy":586,"center_cy":749,"r":96,"rim":8,"rim_r":104,"mark":{"scale":0.2935384615384615,"x":232.2726153846154,"y":524.944}},"medium":{"cx":289,"cy":572,"center_cy":735,"r":110,"rim":8,"rim_r":118,"mark":{"scale":0.3363461538461539,"x":233.16653846153844,"y":502.03999999999996}},"large":{"cx":298,"cy":557,"center_cy":720,"r":125,"rim":8,"rim_r":133,"mark":{"scale":0.38221153846153844,"x":234.5528846153846,"y":477.5}}}}},"hex_points":[[1,0],[0.5,0.8660254037844386],[-0.5,0.8660254037844386],[-1,0],[-0.5,-0.8660254037844386],[0.5,-0.8660254037844386]]}},"photo_circle":{"cx":512,"cy":512,"r":512},"placeholder":{"gradient":["#d2dfd0","#9ab79c"],"fill":"#f2f5ed","head":{"cx":490,"cy":340,"r":115},"body":"M 238 850 V 796 C 238 640 335 535 490 535 C 645 535 742 640 742 796 V 850 Z"},"ring":{"width":26,"outer_edge":{"width":3,"opacity":0.23,"r":510.5},"r":499},"badge":{"cx":256,"cy":768,"center_cy":874,"r":129,"rim":8,"rim_r":137,"mark":{"scale":0.3944423076923077,"x":190.52257692307694,"y":685.956}},"badge_scales":{"small":1,"medium":1.15,"large":1.3},"mark":{"height_ratio":0.636,"path":"M 0 281 H 41 V 356.5 Q 41 358.5 43 357 L 91 316 C 100 308.5 111 307.5 119 315.5 L 155 363 Q 158 367.5 161 364.5 L 249 285 Q 257 278 265 278 L 315 276 Q 323 276 328 280 Q 332 284 328 290 L 305 312 Q 301 315 295 315 H 278 Q 273 315 269 318 L 168 409.5 Q 162 415 154 415 Q 145 416 140 409 L 103 359 Q 101.5 357 100 358.5 L 43 407 Q 35 413 26 413 C 11.5 413 0 402 0 387 Z M 0 229 H 87.5 A 19.5 19.5 0 0 1 87.5 268 H 0 Z M 125.2 95 A 13.3 13.3 0 1 0 151.8 95 A 13.3 13.3 0 1 0 125.2 95 Z M 170.2 95 A 13.3 13.3 0 1 0 196.8 95 A 13.3 13.3 0 1 0 170.2 95 Z M 215.2 95 A 13.3 13.3 0 1 0 241.8 95 A 13.3 13.3 0 1 0 215.2 95 Z M 97.7 137 A 13.3 13.3 0 1 0 124.3 137 A 13.3 13.3 0 1 0 97.7 137 Z M 145.7 137 A 13.3 13.3 0 1 0 172.3 137 A 13.3 13.3 0 1 0 145.7 137 Z M 195.2 137 A 13.3 13.3 0 1 0 221.8 137 A 13.3 13.3 0 1 0 195.2 137 Z M 114.2 179.5 A 13.3 13.3 0 1 0 140.8 179.5 A 13.3 13.3 0 1 0 114.2 179.5 Z M 162.2 179.5 A 13.3 13.3 0 1 0 188.8 179.5 A 13.3 13.3 0 1 0 162.2 179.5 Z M 144 0 H 217 C 280 0 331 49 331 120 C 331 166 306 207 259 239 L 219 259 L 167 306.5 C 159 314 147 312 140 303 C 133 294 135 283.5 143 276.5 L 196 228 C 200 225 203 223 207 221 C 227 211.5 242 205 255 195 C 279 175 291 151 291 123 C 291 81 262 39 220 39 H 144 C 88 39 41 82 41 138 V 216 H 0 V 143 C 0 64 64 0 144 0 Z","scale":0.3944423076923077,"x":190.52257692307694,"y":685.956},"signature":{"x":804,"y":957,"width":198,"scale":0.13807531380753138,"tx":747.9414225941423,"ty":938.2217573221758,"card":{"x":796,"y":949,"width":214,"height":49.13807531380753,"radius":8},"path":"M 1197 317 L 1197 375 L 1207 376 L 1210 374 L 1210 353 L 1212 351 L 1237 351 L 1242 354 L 1259 375 L 1272 375 L 1273 374 L 1252 347 L 1252 345 L 1273 318 L 1273 316 L 1259 316 L 1243 337 L 1236 341 L 1211 340 L 1210 339 L 1210 317 L 1209 316 L 1198 316 Z M 1476 317 L 1474 323 L 1474 344 L 1475 345 L 1474 373 L 1476 376 L 1487 375 L 1488 366 L 1487 336 L 1489 327 L 1535 327 L 1537 328 L 1540 332 L 1540 342 L 1537 346 L 1500 347 L 1499 355 L 1504 358 L 1521 359 L 1536 375 L 1551 375 L 1551 373 L 1538 359 L 1548 354 L 1553 343 L 1552 326 L 1546 318 L 1535 315 L 1529 316 L 1481 315 Z M 1340 320 L 1337 325 L 1336 330 L 1336 361 L 1337 366 L 1342 373 L 1351 376 L 1355 375 L 1406 376 L 1409 375 L 1409 366 L 1407 364 L 1352 364 L 1349 360 L 1350 351 L 1367 351 L 1368 350 L 1402 351 L 1404 349 L 1402 340 L 1350 340 L 1349 331 L 1352 327 L 1408 327 L 1409 326 L 1409 316 L 1352 315 L 1346 316 Z M 1061 322 L 1058 328 L 1057 334 L 1057 357 L 1059 366 L 1065 373 L 1074 376 L 1130 375 L 1130 365 L 1129 364 L 1076 364 L 1070 358 L 1070 334 L 1074 328 L 1076 327 L 1129 327 L 1130 326 L 1130 316 L 1075 315 L 1067 317 Z M 912 374 L 916 376 L 926 375 L 934 361 L 977 361 L 985 375 L 998 375 L 998 372 L 972 322 L 964 316 L 951 315 L 943 318 L 938 324 Z M 940 348 L 947 333 L 953 327 L 958 327 L 962 330 L 971 347 L 970 349 L 966 350 L 950 350 Z M 777 317 L 775 321 L 775 374 L 776 375 L 788 375 L 788 329 L 790 327 L 836 327 L 841 331 L 841 343 L 838 346 L 835 347 L 800 347 L 799 354 L 804 358 L 820 358 L 837 375 L 852 375 L 852 373 L 839 359 L 849 354 L 854 345 L 854 328 L 851 322 L 847 318 L 837 315 L 815 315 L 814 316 L 794 315 Z M 639 317 L 640 327 L 667 327 L 669 329 L 669 374 L 671 376 L 682 375 L 682 329 L 684 327 L 711 327 L 712 326 L 712 316 L 708 315 L 695 315 L 694 316 L 642 315 Z M 1709 138 L 1707 142 L 1707 245 L 1708 247 L 1730 247 L 1732 245 L 1732 160 L 1733 159 L 1807 159 L 1810 160 L 1815 166 L 1815 177 L 1810 183 L 1808 184 L 1757 184 L 1754 188 L 1754 192 L 1809 246 L 1811 247 L 1838 247 L 1839 246 L 1836 240 L 1803 208 L 1805 206 L 1815 206 L 1825 202 L 1832 196 L 1838 186 L 1840 174 L 1838 157 L 1835 151 L 1826 142 L 1815 137 L 1805 136 L 1746 136 L 1745 137 L 1716 136 Z M 1528 243 L 1528 247 L 1553 247 L 1556 245 L 1601 166 L 1604 163 L 1607 163 L 1652 245 L 1655 247 L 1680 247 L 1681 245 L 1626 145 L 1621 140 L 1615 137 L 1605 136 L 1593 138 L 1587 142 L 1583 147 Z M 1377 147 L 1371 160 L 1371 224 L 1375 234 L 1379 239 L 1386 244 L 1394 247 L 1504 247 L 1505 246 L 1506 227 L 1504 225 L 1402 225 L 1396 220 L 1396 204 L 1397 203 L 1498 203 L 1500 202 L 1501 183 L 1499 181 L 1397 181 L 1396 180 L 1396 165 L 1402 159 L 1503 159 L 1506 156 L 1505 137 L 1502 136 L 1468 136 L 1467 137 L 1398 136 L 1387 139 Z M 1168 138 L 1168 142 L 1184 194 L 1196 238 L 1202 245 L 1207 247 L 1216 247 L 1220 245 L 1229 235 L 1258 194 L 1262 197 L 1296 245 L 1301 247 L 1309 247 L 1319 241 L 1323 232 L 1332 197 L 1349 142 L 1349 138 L 1347 136 L 1325 137 L 1322 140 L 1304 205 L 1301 209 L 1275 175 L 1274 172 L 1268 166 L 1263 164 L 1253 164 L 1247 167 L 1219 206 L 1215 208 L 1210 196 L 1195 140 L 1192 137 L 1188 136 L 1175 136 Z M 1041 138 L 1041 230 L 1043 236 L 1049 243 L 1058 247 L 1164 247 L 1166 245 L 1166 227 L 1164 225 L 1070 225 L 1067 224 L 1065 215 L 1066 211 L 1066 139 L 1062 136 L 1045 136 Z M 884 148 L 879 160 L 879 224 L 882 233 L 890 242 L 902 247 L 1010 247 L 1011 246 L 1012 232 L 1010 225 L 910 225 L 906 223 L 903 218 L 903 204 L 904 203 L 1004 203 L 1006 201 L 1006 183 L 1004 181 L 905 181 L 903 179 L 903 166 L 910 159 L 1009 159 L 1012 156 L 1011 137 L 1007 136 L 973 136 L 972 137 L 969 136 L 951 136 L 950 137 L 948 136 L 906 136 L 893 140 Z M 720 140 L 720 245 L 722 247 L 822 247 L 836 242 L 847 232 L 851 225 L 854 215 L 854 167 L 849 153 L 838 142 L 830 138 L 820 136 L 798 136 L 797 137 L 793 136 L 783 137 L 778 136 L 726 136 Z M 745 160 L 746 159 L 816 159 L 823 162 L 827 166 L 829 171 L 829 212 L 827 217 L 821 223 L 815 225 L 746 225 L 745 224 Z M 543 244 L 544 247 L 569 247 L 573 243 L 619 163 L 623 163 L 668 245 L 671 247 L 696 247 L 697 246 L 695 240 L 686 226 L 679 211 L 674 204 L 645 150 L 637 140 L 626 136 L 611 137 L 605 140 L 600 145 Z M 406 246 L 407 247 L 429 247 L 430 246 L 430 204 L 432 202 L 439 202 L 460 206 L 513 206 L 522 204 L 530 200 L 538 191 L 542 181 L 542 161 L 536 148 L 530 142 L 522 138 L 510 136 L 456 136 L 455 137 L 410 136 L 406 138 L 406 152 L 410 157 L 414 159 L 511 159 L 518 165 L 518 177 L 513 183 L 509 184 L 411 184 L 409 185 L 406 189 Z"},"theme":{"badge":"mint","badge_position":"left","badge_size":"medium","ring":"mint","background":"mint","signature":"mint","show_signature":true,"show_outline":true},"colors":{"mint":"#E2EFE5","green":"#083821"},"badges":{"small":{"cx":244,"cy":780,"center_cy":891,"r":112,"rim":8,"rim_r":120,"mark":{"scale":0.3424615384615385,"x":187.15138461538461,"y":708.768}},"medium":{"cx":256,"cy":768,"center_cy":874,"r":129,"rim":8,"rim_r":137,"mark":{"scale":0.3944423076923077,"x":190.52257692307694,"y":685.956}},"large":{"cx":268,"cy":756,"center_cy":857,"r":146,"rim":8,"rim_r":154,"mark":{"scale":0.4464230769230769,"x":193.89376923076924,"y":663.144}}}},strings={"fr":{"download":"Télécharger la photo","save":"Enregistrer la photo","circle_alt":"Aperçu circulaire du cadrage automatique pour {app}.","title_playtomic":"Dans Playtomic","title_pista_circle":"Dans Pista · Cercle","title_pista_hexagon":"Dans Pista · Hexagone","note_pista_circle":"À l’import, gardez le cadrage proposé par Pista.","note_pista_hexagon":"Le label Premium est ajouté par Pista.","status_loading":"Préparation automatique de votre photo…","status_style":"Préparation de votre style…","status_ready":"Votre photo est prête.","status_reduced":"Votre photo est prête. Très grande image : réduite à {width} × {height}, mêmes proportions.","status_export_failed":"Impossible de préparer cette image. Réessayez ou choisissez une photo plus petite.","status_open_failed":"Impossible d’ouvrir cette image. Essayez une photo en JPG ou PNG.","status_downloaded":"Photo téléchargée.","status_shared":"Dans Photos, votre image est prête pour {app}."},"en":{"download":"Download the photo","save":"Save the photo","circle_alt":"Circular preview of the automatic framing for {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Circle","title_pista_hexagon":"In Pista · Hexagon","note_pista_circle":"Keep the suggested crop when importing into Pista.","note_pista_hexagon":"Pista adds the Premium label.","status_loading":"Preparing your photo…","status_style":"Preparing your style…","status_ready":"Your photo is ready.","status_reduced":"Your photo is ready. Very large image: reduced to {width} × {height}, same proportions.","status_export_failed":"This image could not be prepared. Try again or choose a smaller photo.","status_open_failed":"This image could not be opened. Try a JPG or PNG photo.","status_downloaded":"Photo downloaded.","status_shared":"In Photos, your image is ready for {app}."},"es":{"download":"Descargar la foto","save":"Guardar la foto","circle_alt":"Vista previa circular del encuadre automático para {app}.","title_playtomic":"En Playtomic","title_pista_circle":"En Pista · Círculo","title_pista_hexagon":"En Pista · Hexágono","note_pista_circle":"Al importar la imagen en Pista, conserve el recorte sugerido.","note_pista_hexagon":"Pista añade la etiqueta Premium.","status_loading":"Preparando su foto…","status_style":"Preparando su estilo…","status_ready":"Su foto está lista.","status_reduced":"Su foto está lista. Por su gran tamaño, se ha reducido a {width} × {height} manteniendo las proporciones.","status_export_failed":"No se ha podido preparar la imagen. Inténtelo de nuevo o elija una foto más pequeña.","status_open_failed":"No se ha podido abrir la imagen. Pruebe con una foto JPG o PNG.","status_downloaded":"Foto descargada.","status_shared":"Su imagen ya está en Fotos, lista para usarla en {app}."},"pt-PT":{"download":"Transferir a fotografia","save":"Guardar a fotografia","circle_alt":"Pré-visualização circular do enquadramento automático para {app}.","title_playtomic":"No Playtomic","title_pista_circle":"No Pista · Círculo","title_pista_hexagon":"No Pista · Hexágono","note_pista_circle":"Ao importar a imagem no Pista, mantenha o recorte sugerido.","note_pista_hexagon":"O Pista acrescenta a etiqueta Premium.","status_loading":"A preparar a sua fotografia…","status_style":"A preparar o seu estilo…","status_ready":"A sua fotografia está pronta.","status_reduced":"A sua fotografia está pronta. Por ser muito grande, foi reduzida para {width} × {height}, mantendo as proporções.","status_export_failed":"Não foi possível preparar a imagem. Tente novamente ou escolha uma fotografia mais pequena.","status_open_failed":"Não foi possível abrir a imagem. Experimente uma fotografia JPG ou PNG.","status_downloaded":"Fotografia transferida.","status_shared":"A sua imagem está na aplicação Fotografias, pronta para usar em {app}."},"it":{"download":"Scaricare la foto","save":"Salvare la foto","circle_alt":"Anteprima circolare dell’inquadratura automatica per {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Cerchio","title_pista_hexagon":"In Pista · Esagono","note_pista_circle":"Quando si importa l’immagine in Pista, mantenere il ritaglio proposto.","note_pista_hexagon":"Pista aggiunge l’etichetta Premium.","status_loading":"Preparazione della foto…","status_style":"Preparazione dello stile…","status_ready":"La foto è pronta.","status_reduced":"La foto è pronta. L’immagine era molto grande ed è stata ridotta a {width} × {height} mantenendo le proporzioni.","status_export_failed":"Impossibile preparare l’immagine. Riprovare o scegliere una foto più piccola.","status_open_failed":"Impossibile aprire l’immagine. Provare con una foto JPG o PNG.","status_downloaded":"Foto scaricata.","status_shared":"La Sua immagine è in Foto, pronta per {app}."},"de":{"download":"Foto herunterladen","save":"Foto sichern","circle_alt":"Runde Vorschau des automatischen Bildausschnitts für {app}.","title_playtomic":"In Playtomic","title_pista_circle":"In Pista · Kreis","title_pista_hexagon":"In Pista · Sechseck","note_pista_circle":"Behalten Sie beim Import in Pista den vorgeschlagenen Bildausschnitt bei.","note_pista_hexagon":"Pista fügt die Premium-Kennzeichnung hinzu.","status_loading":"Ihr Foto wird vorbereitet …","status_style":"Ihr Stil wird vorbereitet …","status_ready":"Ihr Foto ist fertig.","status_reduced":"Ihr Foto ist fertig. Das sehr große Bild wurde bei gleichem Seitenverhältnis auf {width} × {height} verkleinert.","status_export_failed":"Das Bild konnte nicht vorbereitet werden. Versuchen Sie es erneut oder wählen Sie ein kleineres Foto.","status_open_failed":"Das Bild konnte nicht geöffnet werden. Versuchen Sie es mit einem JPG- oder PNG-Foto.","status_downloaded":"Foto heruntergeladen.","status_shared":"Ihr Bild ist in „Fotos“ und kann in {app} verwendet werden."}};
 // The page language picks the messages; the build already filled the markup.
 const text=strings[document.documentElement.lang]||strings[spec.default_language];
 const say=(key,values={})=>text[key].replace(/\{(\w+)\}/g,(match,name)=>name in values?values[name]:match);
@@ -292,7 +315,7 @@ const size=spec.canvas;
 const $=id=>document.getElementById(id);
 const fileInput=$('file'),picker=fileInput.closest('.upload');
 const preview=$('preview'),hexPreview=$('hexPreview'),fullPreview=$('fullPreview'),result=$('result');
-const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.header.path);
+const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.signature.path);
 const theme={...spec.theme};
 let platform=spec.default_platform,pistaShape=spec.platforms.pista.default_shape;
 const color=name=>spec.colors[name],opposite=name=>color(name==='mint'?'green':'mint');
@@ -340,19 +363,22 @@ function profileGeometry(width,height){
 }
 function pistaPath(c,crop,inset=0){
     const p=spec.platforms.pista,scale=crop.side/size,x=crop.x+crop.side/2,y=crop.y+crop.side/2;
-    if(pistaShape==='circle')circle(c,x,y,(size*p.circle_scale/2-inset)*scale);
-    else{c.beginPath();hexagonPath(c,x,y,(size/2-inset/p.circle_scale)*scale,Math.max(0,p.hex_corner_radius-inset)*scale)}
+    const radius=(p.shapes[pistaShape].apothem-inset)*scale;
+    if(pistaShape==='circle')circle(c,x,y,radius);
+    else{c.beginPath();hexagonPath(c,x,y,radius/p.circle_scale,(p.hex_corner_radius-inset)*scale)}
 }
 function drawSignature(c,width,height){
     if(!theme.show_signature)return;
-    const h=spec.header,card=h.card,scale=Math.min(width,height)/size;
-    c.save();c.scale(scale,scale);
-    // Matching backgrounds blend together. A different signature theme gets
-    // a contrasting panel whose entire outline also clears the avatar.
+    // Pista opens a zoomed view of its centred square. On Playtomic the
+    // signature belongs in the bottom right of the complete source rectangle.
+    const pista=platform==='pista',crop=avatarCrop(width,height);
+    const h=pista?spec.platforms.pista.shapes[pistaShape].signature:spec.signature,card=h.card;
+    c.save();c.translate(pista?crop.x:width-crop.side,pista?crop.y:height-crop.side);
+    c.scale(crop.side/size,crop.side/size);
     if(theme.signature!==theme.background){
         c.fillStyle=color(theme.signature);c.beginPath();c.roundRect(card.x,card.y,card.width,card.height,card.radius);c.fill();
     }
-    c.translate(h.x,h.y);c.scale(h.scale,h.scale);
+    c.translate(h.tx,h.ty);c.scale(h.scale,h.scale);
     c.fillStyle=opposite(theme.signature);c.fill(wordmark,'evenodd');c.restore();
 }
 function drawBadge(c,badges){
@@ -360,7 +386,7 @@ function drawBadge(c,badges){
     // Translate the entire badge so the mark stays upright on either side.
     c.save();
     const dx=spec.photo_circle.cx-b.cx;
-    if(theme.badge_position==='left')c.translate(2*dx,0);
+    if(theme.badge_position==='right')c.translate(2*dx,0);
     if(theme.badge_position==='center')c.translate(dx,b.center_cy-b.cy);
     fillCircle(c,b.cx,b.cy,b.rim_r,color(theme.ring));fillCircle(c,b.cx,b.cy,b.r,color(theme.badge));
     c.translate(m.x,m.y);c.scale(m.scale,m.scale);c.fillStyle=opposite(theme.badge);c.fill(path,'evenodd');c.restore();
@@ -376,7 +402,7 @@ function pistaFrame(c,crop){
     const p=spec.platforms.pista,layout=p.shapes[pistaShape],scale=crop.side/size;
     if(theme.show_outline){
         const edge=spec.ring.outer_edge,width=edge.width*p.circle_scale;
-        c.save();pistaPath(c,crop,layout.inset+width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
+        c.save();pistaPath(c,crop,width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
     }
     c.save();c.translate(crop.x,crop.y);c.scale(scale,scale);drawBadge(c,layout.badges);c.restore();
 }
@@ -384,17 +410,20 @@ function render(canvas,withPlaceholder=true){
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);
     const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
     c.save();c.scale(canvas.width/width,canvas.height/height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    // Keep the photo at its original coordinates inside the approved avatar.
-    // The chosen background replaces the exterior without moving the portrait.
+    // Scale the portrait around the import square, independently of the frame.
     c.fillStyle=color(theme.background);c.fillRect(0,0,width,height);
     if(platform==='pista'){
-        pistaPath(c,crop,spec.platforms.pista.shapes[pistaShape].inset);c.fillStyle=color(theme.ring);c.fill();
+        pistaPath(c,crop);c.fillStyle=color(theme.ring);c.fill();
     }
     c.save();
-    if(platform==='pista')pistaPath(c,crop,spec.platforms.pista.shapes[pistaShape].inset+spec.ring.width*spec.platforms.pista.circle_scale);
+    if(platform==='pista')pistaPath(c,crop,spec.ring.width*spec.platforms.pista.circle_scale);
     else circle(c,portrait.x+portrait.side/2,portrait.y+portrait.side/2,portrait.side/2);
     c.clip();
     c.fillStyle=spec.colors.green;c.fillRect(0,0,width,height);
+    if(platform==='pista'){
+        const scale=spec.platforms.pista.shapes[pistaShape].photo_scale;
+        c.translate(width*(1-scale)/2,height*(1-scale)/2);c.scale(scale,scale);
+    }
     if(image){
         c.drawImage(image,0,0,width,height);
     }else if(withPlaceholder){
@@ -409,27 +438,49 @@ function render(canvas,withPlaceholder=true){
     else{c.save();c.translate(portrait.x,portrait.y);c.scale(portrait.side/size,portrait.side/size);frame(c);c.restore()}
     c.restore();
 }
+// All views sample the same finished composition. App labels and the gold
+// match border belong only to the previews and never enter the saved file.
+function sample(c,rect){
+    const {width,height}=sourceDimensions(),sx=fullPreview.width/width,sy=fullPreview.height/height;
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.drawImage(fullPreview,rect.x*sx,rect.y*sy,rect.side*sx,rect.side*sy,0,0,size,size);
+}
+function avatar(canvas,rect,hexagon,activity=false){
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width/size,canvas.height/size);
+    if(hexagon){
+        const p=spec.platforms.pista,hex=p.shapes.hexagon;
+        if(!activity){
+            c.beginPath();hexagonPath(c,size/2,size/2,387/p.circle_scale,106);c.fillStyle='#ffb511';c.fill();
+        }
+        const edge=activity?hex.activity_apothem:hex.match_apothem;
+        c.beginPath();hexagonPath(c,size/2,size/2,edge/p.circle_scale,70);c.clip();
+    }
+    sample(c,rect);c.restore();
+}
 function update(){
     picker.classList.toggle('has-photo',Boolean(image));
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);
     const ratio=Math.min(1,size/Math.max(width,height));
     fullPreview.width=Math.max(1,Math.round(width*ratio));fullPreview.height=Math.max(1,Math.round(height*ratio));
     render(fullPreview);
-    // Sample the avatar from the actual full composition, with no separate crop
-    // state. Only this preview has a circular element; the download is rectangular.
-    const c=preview.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,size,size);
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    c.drawImage(fullPreview,portrait.x*fullPreview.width/width,portrait.y*fullPreview.height/height,
-        portrait.side*fullPreview.width/width,portrait.side*fullPreview.height/height,0,0,size,size);
-    const h=hexPreview.getContext('2d');h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,size,size);
-    if(platform==='pista'&&pistaShape==='hexagon'){
-        h.save();h.beginPath();hexagonPath(h,size/2,size/2,size/2,spec.platforms.pista.hex_corner_radius);h.clip();
-        h.imageSmoothingEnabled=true;h.imageSmoothingQuality='high';
-        h.drawImage(fullPreview,crop.x*fullPreview.width/width,crop.y*fullPreview.height/height,
-            crop.side*fullPreview.width/width,crop.side*fullPreview.height/height,0,0,size,size);h.restore();
-    }
     const pista=platform==='pista',hexagon=pista&&pistaShape==='hexagon',mode=pista?`pista_${pistaShape}`:platform;
+    const rect=hexagon?crop:portrait;
+    avatar(hexagon?hexPreview:preview,rect,hexagon);
+    if(pista){
+        avatar($('activityPreview'),rect,hexagon,true);
+        // Approximate the open profile viewport observed for each Pista shape.
+        const canvas=$('profilePreview'),c=canvas.getContext('2d');
+        const zoom=hexagon?1.449:1306/size;
+        c.save();c.scale(canvas.width/1224,canvas.height/1306);
+        c.translate(612,hexagon?640:653);c.scale(zoom,zoom);c.translate(-size/2,-size/2);
+        sample(c,crop);c.restore();
+    }
+    $('avatarSamples').classList.toggle('pista',pista);
+    $('profileGroup').hidden=$('activitiesGroup').hidden=$('matchCaption').hidden=!pista;
+    $('premiumPreview').hidden=!hexagon;
     $('circlePreviewGroup').hidden=hexagon;$('hexPreviewGroup').hidden=!hexagon;
+    $('activityPreview').classList.toggle('round',!hexagon);
     $('pistaShapeOptions').hidden=!pista;
     $('profileTitle').textContent=say(`title_${mode}`);
     $('platformNote').textContent=pista?say(`note_${mode}`):'';

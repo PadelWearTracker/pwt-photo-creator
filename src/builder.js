@@ -7,7 +7,7 @@ const size=spec.canvas;
 const $=id=>document.getElementById(id);
 const fileInput=$('file'),picker=fileInput.closest('.upload');
 const preview=$('preview'),hexPreview=$('hexPreview'),fullPreview=$('fullPreview'),result=$('result');
-const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.header.path);
+const path=new Path2D(spec.mark.path),wordmark=new Path2D(spec.signature.path);
 const theme={...spec.theme};
 let platform=spec.default_platform,pistaShape=spec.platforms.pista.default_shape;
 const color=name=>spec.colors[name],opposite=name=>color(name==='mint'?'green':'mint');
@@ -55,19 +55,22 @@ function profileGeometry(width,height){
 }
 function pistaPath(c,crop,inset=0){
     const p=spec.platforms.pista,scale=crop.side/size,x=crop.x+crop.side/2,y=crop.y+crop.side/2;
-    if(pistaShape==='circle')circle(c,x,y,(size*p.circle_scale/2-inset)*scale);
-    else{c.beginPath();hexagonPath(c,x,y,(size/2-inset/p.circle_scale)*scale,Math.max(0,p.hex_corner_radius-inset)*scale)}
+    const radius=(p.shapes[pistaShape].apothem-inset)*scale;
+    if(pistaShape==='circle')circle(c,x,y,radius);
+    else{c.beginPath();hexagonPath(c,x,y,radius/p.circle_scale,(p.hex_corner_radius-inset)*scale)}
 }
 function drawSignature(c,width,height){
     if(!theme.show_signature)return;
-    const h=spec.header,card=h.card,scale=Math.min(width,height)/size;
-    c.save();c.scale(scale,scale);
-    // Matching backgrounds blend together. A different signature theme gets
-    // a contrasting panel whose entire outline also clears the avatar.
+    // Pista opens a zoomed view of its centred square. On Playtomic the
+    // signature belongs in the bottom right of the complete source rectangle.
+    const pista=platform==='pista',crop=avatarCrop(width,height);
+    const h=pista?spec.platforms.pista.shapes[pistaShape].signature:spec.signature,card=h.card;
+    c.save();c.translate(pista?crop.x:width-crop.side,pista?crop.y:height-crop.side);
+    c.scale(crop.side/size,crop.side/size);
     if(theme.signature!==theme.background){
         c.fillStyle=color(theme.signature);c.beginPath();c.roundRect(card.x,card.y,card.width,card.height,card.radius);c.fill();
     }
-    c.translate(h.x,h.y);c.scale(h.scale,h.scale);
+    c.translate(h.tx,h.ty);c.scale(h.scale,h.scale);
     c.fillStyle=opposite(theme.signature);c.fill(wordmark,'evenodd');c.restore();
 }
 function drawBadge(c,badges){
@@ -75,7 +78,7 @@ function drawBadge(c,badges){
     // Translate the entire badge so the mark stays upright on either side.
     c.save();
     const dx=spec.photo_circle.cx-b.cx;
-    if(theme.badge_position==='left')c.translate(2*dx,0);
+    if(theme.badge_position==='right')c.translate(2*dx,0);
     if(theme.badge_position==='center')c.translate(dx,b.center_cy-b.cy);
     fillCircle(c,b.cx,b.cy,b.rim_r,color(theme.ring));fillCircle(c,b.cx,b.cy,b.r,color(theme.badge));
     c.translate(m.x,m.y);c.scale(m.scale,m.scale);c.fillStyle=opposite(theme.badge);c.fill(path,'evenodd');c.restore();
@@ -91,7 +94,7 @@ function pistaFrame(c,crop){
     const p=spec.platforms.pista,layout=p.shapes[pistaShape],scale=crop.side/size;
     if(theme.show_outline){
         const edge=spec.ring.outer_edge,width=edge.width*p.circle_scale;
-        c.save();pistaPath(c,crop,layout.inset+width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
+        c.save();pistaPath(c,crop,width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
     }
     c.save();c.translate(crop.x,crop.y);c.scale(scale,scale);drawBadge(c,layout.badges);c.restore();
 }
@@ -99,17 +102,20 @@ function render(canvas,withPlaceholder=true){
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);
     const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);
     c.save();c.scale(canvas.width/width,canvas.height/height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    // Keep the photo at its original coordinates inside the approved avatar.
-    // The chosen background replaces the exterior without moving the portrait.
+    // Scale the portrait around the import square, independently of the frame.
     c.fillStyle=color(theme.background);c.fillRect(0,0,width,height);
     if(platform==='pista'){
-        pistaPath(c,crop,spec.platforms.pista.shapes[pistaShape].inset);c.fillStyle=color(theme.ring);c.fill();
+        pistaPath(c,crop);c.fillStyle=color(theme.ring);c.fill();
     }
     c.save();
-    if(platform==='pista')pistaPath(c,crop,spec.platforms.pista.shapes[pistaShape].inset+spec.ring.width*spec.platforms.pista.circle_scale);
+    if(platform==='pista')pistaPath(c,crop,spec.ring.width*spec.platforms.pista.circle_scale);
     else circle(c,portrait.x+portrait.side/2,portrait.y+portrait.side/2,portrait.side/2);
     c.clip();
     c.fillStyle=spec.colors.green;c.fillRect(0,0,width,height);
+    if(platform==='pista'){
+        const scale=spec.platforms.pista.shapes[pistaShape].photo_scale;
+        c.translate(width*(1-scale)/2,height*(1-scale)/2);c.scale(scale,scale);
+    }
     if(image){
         c.drawImage(image,0,0,width,height);
     }else if(withPlaceholder){
@@ -124,27 +130,49 @@ function render(canvas,withPlaceholder=true){
     else{c.save();c.translate(portrait.x,portrait.y);c.scale(portrait.side/size,portrait.side/size);frame(c);c.restore()}
     c.restore();
 }
+// All views sample the same finished composition. App labels and the gold
+// match border belong only to the previews and never enter the saved file.
+function sample(c,rect){
+    const {width,height}=sourceDimensions(),sx=fullPreview.width/width,sy=fullPreview.height/height;
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.drawImage(fullPreview,rect.x*sx,rect.y*sy,rect.side*sx,rect.side*sy,0,0,size,size);
+}
+function avatar(canvas,rect,hexagon,activity=false){
+    const c=canvas.getContext('2d');
+    c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width/size,canvas.height/size);
+    if(hexagon){
+        const p=spec.platforms.pista,hex=p.shapes.hexagon;
+        if(!activity){
+            c.beginPath();hexagonPath(c,size/2,size/2,387/p.circle_scale,106);c.fillStyle='#ffb511';c.fill();
+        }
+        const edge=activity?hex.activity_apothem:hex.match_apothem;
+        c.beginPath();hexagonPath(c,size/2,size/2,edge/p.circle_scale,70);c.clip();
+    }
+    sample(c,rect);c.restore();
+}
 function update(){
     picker.classList.toggle('has-photo',Boolean(image));
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);
     const ratio=Math.min(1,size/Math.max(width,height));
     fullPreview.width=Math.max(1,Math.round(width*ratio));fullPreview.height=Math.max(1,Math.round(height*ratio));
     render(fullPreview);
-    // Sample the avatar from the actual full composition, with no separate crop
-    // state. Only this preview has a circular element; the download is rectangular.
-    const c=preview.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,size,size);
-    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    c.drawImage(fullPreview,portrait.x*fullPreview.width/width,portrait.y*fullPreview.height/height,
-        portrait.side*fullPreview.width/width,portrait.side*fullPreview.height/height,0,0,size,size);
-    const h=hexPreview.getContext('2d');h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,size,size);
-    if(platform==='pista'&&pistaShape==='hexagon'){
-        h.save();h.beginPath();hexagonPath(h,size/2,size/2,size/2,spec.platforms.pista.hex_corner_radius);h.clip();
-        h.imageSmoothingEnabled=true;h.imageSmoothingQuality='high';
-        h.drawImage(fullPreview,crop.x*fullPreview.width/width,crop.y*fullPreview.height/height,
-            crop.side*fullPreview.width/width,crop.side*fullPreview.height/height,0,0,size,size);h.restore();
-    }
     const pista=platform==='pista',hexagon=pista&&pistaShape==='hexagon',mode=pista?`pista_${pistaShape}`:platform;
+    const rect=hexagon?crop:portrait;
+    avatar(hexagon?hexPreview:preview,rect,hexagon);
+    if(pista){
+        avatar($('activityPreview'),rect,hexagon,true);
+        // Approximate the open profile viewport observed for each Pista shape.
+        const canvas=$('profilePreview'),c=canvas.getContext('2d');
+        const zoom=hexagon?1.449:1306/size;
+        c.save();c.scale(canvas.width/1224,canvas.height/1306);
+        c.translate(612,hexagon?640:653);c.scale(zoom,zoom);c.translate(-size/2,-size/2);
+        sample(c,crop);c.restore();
+    }
+    $('avatarSamples').classList.toggle('pista',pista);
+    $('profileGroup').hidden=$('activitiesGroup').hidden=$('matchCaption').hidden=!pista;
+    $('premiumPreview').hidden=!hexagon;
     $('circlePreviewGroup').hidden=hexagon;$('hexPreviewGroup').hidden=!hexagon;
+    $('activityPreview').classList.toggle('round',!hexagon);
     $('pistaShapeOptions').hidden=!pista;
     $('profileTitle').textContent=say(`title_${mode}`);
     $('platformNote').textContent=pista?say(`note_${mode}`):'';

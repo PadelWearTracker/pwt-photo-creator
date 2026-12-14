@@ -10,7 +10,9 @@ Make a profile photo for Playtomic or Pista with a PadelWear frame. This free, o
 
 Download the [repository ZIP](https://github.com/PadelWearTracker/pwt-photo-creator/archive/refs/heads/develop.zip) and unzip it, or clone this repository. Open a file from `offline/` in your browser. Choose a photo, select a frame and download the result. Each HTML editor also works on its own.
 
-The round PWT logo starts at the bottom right in **Medium**. Choose **Small**, **Medium** or **Large** under **PWT logo size** to see how it looks on your photo. If an app badge covers it, choose **Left** or **Center** under **PWT logo position**.
+The round PWT logo starts on the left edge of the frame in **Medium**. Choose **Small**, **Medium** or **Large** and position the badge on the **Left**, at the **Center** or on the **Right**. The official PadelWear Tracker lettering sits at the bottom right, outside the small avatar.
+
+Pista previews show the open profile, match and activities crops. The Premium label, match border and score placeholder are preview guides only. The app’s actual crop can vary by device.
 
 | Language | File |
 | --- | --- |

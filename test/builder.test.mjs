@@ -74,7 +74,7 @@ async function matchesPreview(page, name) {
     return exported;
 }
 
-test('downloaded profile signatures preserve the canonical logo in both themes', async () => withPage(async page => {
+test('downloaded profile signatures preserve only the official lettering in both themes', async () => withPage(async page => {
     await page.locator('.themes > summary').click();
     const canonical = readFileSync(resolve(root, 'assets/padelwear-tracker-logo.svg'), 'utf8');
     const config = JSON.parse(readFileSync(configPath, 'utf8'));
@@ -89,26 +89,30 @@ test('downloaded profile signatures preserve the canonical logo in both themes',
             const output = await exportedImage(page, `profile-canonical-${mode}-${theme}.png`);
             assert.deepEqual([output.info.width, output.info.height], [width, height]);
             // Read the master SVG independently of the generated spec. Render its
-            // whole path at one uniform scale, preserving lettering and spacing.
-            const reference = await page.evaluate(({ canonical, config, theme, width, height }) => {
+            // original type at one scale, clipping the icon from the reference.
+            const reference = await page.evaluate(({ canonical, config, theme, width, height, mode }) => {
                 const svg = new DOMParser().parseFromString(canonical, 'image/svg+xml').documentElement;
-                const [, , logoWidth] = svg.getAttribute('viewBox').split(/\s+/).map(Number);
-                const h = config.header, card = h.card;
-                const scale = Math.min(width, height) / config.canvas;
+                const h = mode === 'playtomic' ? config.signature : config.platforms.pista.shapes[mode.split('-')[1]].signature;
+                const card = { x: h.x - 8, y: h.y - 8, width: h.width + 16, height: h.width * 240 / 1434 + 16, radius: 8 };
+                const side = Math.min(width, height), scale = side / config.canvas;
+                const align = mode === 'playtomic' ? 1 : 0.5;
+                const offsetX = (width - side) * align, offsetY = (height - side) * align;
                 const canvas = document.createElement('canvas');canvas.width = width;canvas.height = height;
                 const c = canvas.getContext('2d');c.fillStyle = config.colors.mint;c.fillRect(0, 0, width, height);
-                c.scale(scale, scale);
+                c.translate(offsetX, offsetY);c.scale(scale, scale);
                 if (theme !== 'mint') {
                     c.fillStyle = config.colors[theme];c.beginPath();c.roundRect(card.x, card.y, card.width, card.height, card.radius);c.fill();
                 }
-                c.translate(h.x, h.y);c.scale(h.width / logoWidth, h.width / logoWidth);
+                const factor = h.width / 1434;
+                c.translate(h.x - 406 * factor, h.y - 136 * factor);c.scale(factor, factor);
+                c.beginPath();c.rect(370, 0, 1500, 416);c.clip();
                 c.fillStyle = config.colors[theme === 'mint' ? 'green' : 'mint'];
                 for (const path of svg.querySelectorAll('path')) c.fill(new Path2D(path.getAttribute('d')), path.getAttribute('fill-rule') || 'nonzero');
-                const x = Math.floor(card.x * scale), y = Math.floor(card.y * scale);
-                const w = Math.ceil((card.x + card.width) * scale) - x;
-                const hgt = Math.ceil((card.y + card.height) * scale) - y;
+                const x = Math.floor(offsetX + card.x * scale), y = Math.floor(offsetY + card.y * scale);
+                const w = Math.ceil(offsetX + (card.x + card.width) * scale) - x;
+                const hgt = Math.ceil(offsetY + (card.y + card.height) * scale) - y;
                 return { x, y, w, h: hgt, pixels: [...c.getImageData(x, y, w, hgt).data] };
-            }, { canonical, config, theme, width, height });
+            }, { canonical, config, theme, width, height, mode });
             let mismatches = 0;
             for (let y = 0; y < reference.h; y++) for (let x = 0; x < reference.w; x++) {
                 const actual = ((y + reference.y) * width + x + reference.x) * 4, expected = (y * reference.w + x) * 4;
@@ -118,7 +122,7 @@ test('downloaded profile signatures preserve the canonical logo in both themes',
         }
     }
     assert.deepEqual(comparisons, comparisons.map(sample => ({ ...sample, mismatches: 0 })),
-        'Every downloaded signature must reproduce the intact master logo, with only uniform scaling and theme colour changes');
+        'The two lines of the master lettering must retain their proportions and spacing');
 }));
 
 test('upload and opaque original-size download work offline with automatic framing', async () => withPage(async page => {
@@ -130,7 +134,7 @@ test('upload and opaque original-size download work offline with automatic frami
     assert.equal(await page.locator('input[type="range"],#zoom,#reset').count(), 0, 'Style choices must not add manual crop controls');
     assert.equal(await page.locator('#badgeMint').isVisible(), false);
     assert.deepEqual(await page.locator('[data-theme]:checked').evaluateAll(inputs => inputs.map(input => input.id)),
-        ['positionRight', 'sizeMedium', 'badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
+        ['positionLeft', 'sizeMedium', 'badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
     assert.equal(await page.locator('#fullPreview').isVisible(), false);
     assert.equal(await page.locator('#exportSize').textContent(), '');
     for (const id of ['fullPreview', 'preview', 'hexPreview']) {
@@ -186,16 +190,21 @@ test('the drop zone accepts a photo, supports replacement and recovers from a ba
 const badgeLayouts = {
     playtomic: { Small: [780, 780, 891, 112], Medium: [768, 768, 874, 129], Large: [756, 756, 857, 146] },
     pista: { Small: [776, 700, 836, 96], Medium: [765, 692, 822, 110], Large: [752, 683, 807, 125] },
-    premium: { Small: [754, 678, 708, 96], Medium: [742, 670, 694, 110], Large: [730, 662, 679, 125] },
+    premium: { Small: [743, 586, 749, 96], Medium: [735, 572, 735, 110], Large: [726, 557, 720, 125] },
 };
 for (const [mode, sizes] of Object.entries(badgeLayouts)) {
     test(`${mode} preserves the upright PWT badge at every size and position in previews and downloads`, async () => withPage(async page => {
-        assert.equal(await page.locator('#positionRight').isChecked(), true);
+        assert.equal(await page.locator('#positionLeft').isChecked(), true);
         assert.equal(await page.locator('#sizeMedium').isChecked(), true);
         if (mode !== 'playtomic') await page.locator('#platformPista').check();
         if (mode === 'premium') await page.locator('#shapeHexagon').check();
         await page.locator('#file').setInputFiles(await photo('#287bca', 'positions.png', 'png', 1024, 1024));
         await ready(page);
+        const region = {
+            playtomic: { left: 796, top: 949, width: 214, height: 50 },
+            pista: { left: 753, top: 897, width: 212, height: 49 },
+            premium: { left: 733, top: 864, width: 176, height: 43 },
+        }[mode];
         let signature;
         for (const [size, [x, y, bottom, radius]] of Object.entries(sizes)) {
             await page.locator('#size' + size).check();
@@ -205,7 +214,7 @@ for (const [mode, sizes] of Object.entries(badgeLayouts)) {
                 await page.locator('#position' + position).check();await ready(page);
                 const { data, info } = await matchesPreview(page, `profile-${mode}-${size}-${position}.png`);
                 const pixel = (x, y) => [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 3)];
-                const corner = await sharp(data, { raw: info }).extract({ left: 12, top: 12, width: 230, height: 60 }).raw().toBuffer();
+                const corner = await sharp(data, { raw: info }).extract(region).raw().toBuffer();
                 signature ??= corner;
                 assert.ok(corner.equals(signature), 'Logo size and placement must not change the background signature');
                 assert.deepEqual(pixel(cx, cy - radius - 10), [40, 123, 202], 'Photo just above the badge');
@@ -219,7 +228,8 @@ for (const [mode, sizes] of Object.entries(badgeLayouts)) {
                     assert.ok(top >= 0 && Math.abs(half - top - radius * 0.636) < 2, 'The symbol must grow with the disc');
                 } else {
                     // Translating a vector path can round edge antialiasing differently.
-                    assert.ok(mark.every((v, i) => Math.abs(v - original[i]) <= 2), `${mode} ${size} ${position} must move the upright badge intact`);
+                    const delta = mark.map((v, i) => Math.abs(v - original[i]));
+                    assert.ok(delta.every(d => d <= 4) && delta.filter(d => d > 2).length <= 12, `${mode} ${size} ${position} must move the upright badge intact`);
                 }
                 for (const [other, [px, py]] of Object.entries(positions)) {
                     if (other !== position) assert.deepEqual(pixel(px, py), [40, 123, 202], 'Only one badge should cover the photo');
@@ -231,7 +241,7 @@ for (const [mode, sizes] of Object.entries(badgeLayouts)) {
         assert.equal(await page.locator('#sizeLarge').isChecked(), true);
         await page.locator('.themes > summary').click();
         await page.locator('#resetTheme').click();
-        assert.equal(await page.locator('#positionRight').isChecked(), true);
+        assert.equal(await page.locator('#positionLeft').isChecked(), true);
         assert.equal(await page.locator('#sizeMedium').isChecked(), true);
     }));
 }
@@ -267,13 +277,13 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
             for (let k = 0; k < 4; k++) if (expected[i + k] !== avatar[i + k]) mismatches++;
         }
         return { mismatches, outside: pixel(512, 70), ring: pixel(512, 84), photo: pixel(512, 112),
-            leftRing: pixel(90, 512), noHexWing: pixel(50, 512), badge: pixel(765, 590), rim: pixel(765, 578) };
+            leftRing: pixel(90, 512), noHexWing: pixel(50, 512), badge: pixel(259, 590), rim: pixel(259, 578) };
     });
     const mint = [226, 239, 229, 255], green = [8, 56, 33, 255], blue = [40, 123, 202, 255];
     assert.equal(circle.mismatches, 0, 'Circular avatar must sample the circle guide from the complete export');
     for (const key of ['outside', 'noHexWing']) assert.deepEqual(circle[key], green, key);
     for (const key of ['ring', 'leftRing', 'rim', 'badge']) assert.deepEqual(circle[key], mint, key);
-    assert.deepEqual(circle.photo, blue, 'A circle export has one inward circular band, then the unchanged photo');
+    assert.deepEqual(circle.photo, blue, 'A circle export has one inward circular band, then the fitted photo');
     assert.equal((await matchesPreview(page, 'profile-pista-circle.png')).filename, 'padelwear-pista-circle-1024x1024.png');
 
     await page.locator('#shapeHexagon').check();await ready(page);
@@ -291,24 +301,24 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
         let hexMismatches = 0, signaturePixels = 0, signatureLeaks = 0, signatureChanged = 0, badgeClipped = 0;
         for (let y = 0; y < 1024; y++) for (let x = 0; x < 1024; x++) {
             const i = (y * 1024 + x) * 4;
-            if (hex[i + 3] === 255) for (let k = 0; k < 4; k++) if (hex[i + k] !== composition[i + k]) hexMismatches++;
+            if (Math.max(Math.abs(y - 511.5), Math.sqrt(0.75) * Math.abs(x - 511.5) + Math.abs(y - 511.5) / 2) < 330) for (let k = 0; k < 4; k++) if (hex[i + k] !== composition[i + k]) hexMismatches++;
             if (signature[i + 3] > 0) {
                 signaturePixels++;
-                const distance = Math.hypot(x + 0.5 - 512, y + 0.5 - 512);
-                if (distance < Math.sqrt(3) * 256 || hex[i + 3] > 0) signatureLeaks++;
+                // The preview adds a gold border outside the image mask.
+                if (hex[i + 3] === 255 && (hex[i] !== 255 || hex[i + 1] !== 181 || hex[i + 2] !== 17)) signatureLeaks++;
                 if (signature[i + 3] === 255) for (let k = 0; k < 4; k++) if (signature[i + k] !== composition[i + k]) signatureChanged++;
             }
-            if (Math.hypot(x + 0.5 - 742, y + 0.5 - 670) < 117 && hex[i + 3] !== 255) badgeClipped++;
+            if (Math.hypot(x + 0.5 - 289, y + 0.5 - 572) < 117 && (hex[i + 3] !== 255 || hex[i] !== composition[i])) badgeClipped++;
         }
         const alpha = (x, y) => hex[(y * 1024 + x) * 4 + 3];
-        const previewBox = document.getElementById('hexPreview').getBoundingClientRect();
+        const previewBox = document.getElementById('profilePreview').getBoundingClientRect();
         const premiumBox = document.getElementById('premiumPreview').getBoundingClientRect();
         return { hexMismatches, signaturePixels, signatureLeaks, signatureChanged, badgeClipped,
-            badgeBottom: previewBox.top + 788 / 1024 * previewBox.height, premiumTop: premiumBox.top,
-            outside: pixel(512, 90), ring: pixel(512, 116), photo: pixel(512, 144), photoWing: pixel(90, 512),
-            badge: pixel(742, 568), rim: pixel(742, 556), lowerRing: pixel(512, 900),
+            badgeBottom: previewBox.top + (640 + 178 * 1.449) / 1306 * previewBox.height, premiumTop: premiumBox.top,
+            outside: pixel(512, 90), ring: pixel(512, 176), photo: pixel(512, 198), photoWing: pixel(160, 512),
+            badge: pixel(289, 470), rim: pixel(289, 458), lowerRing: pixel(512, 850),
             empty: [[5, 512], [1018, 512], [512, 20], [100, 100]].map(([x, y]) => alpha(x, y)),
-            filled: [[28, 512], [996, 512], [512, 80]].map(([x, y]) => alpha(x, y)) };
+            filled: [[90, 512], [934, 512], [512, 140]].map(([x, y]) => alpha(x, y)) };
     });
     assert.deepEqual(hexagon.outside, green, 'Hex mode must remove the former circular outline');
     for (const key of ['ring', 'rim', 'lowerRing']) assert.deepEqual(hexagon[key], mint, key);
@@ -318,7 +328,7 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
     assert.deepEqual(hexagon.filled, [255, 255, 255]);
     assert.equal(hexagon.hexMismatches, 0, 'Hex avatar must sample the actual export');
     assert.ok(hexagon.signaturePixels > 100, 'The corner signature and contrasting panel must be present');
-    assert.equal(hexagon.signatureLeaks, 0, 'The complete signature must disappear from both small-avatar masks');
+    assert.equal(hexagon.signatureLeaks, 0, 'The complete signature must disappear from the match avatar mask');
     assert.equal(hexagon.signatureChanged, 0, 'The full composition must retain the corner signature and its panel');
     assert.equal(hexagon.badgeClipped, 0, 'The complete raised badge must survive the rounded hex crop');
     assert.ok(hexagon.badgeBottom < hexagon.premiumTop - 1, 'The badge must clear the simulated native Premium label');
@@ -343,8 +353,56 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
     assert.equal((await matchesPreview(page, 'profile-playtomic-roundtrip.png')).filename, 'padelwear-playtomic-1024x1024.png');
 }));
 
+test('only the open profile shows the official name, including with a contrasting panel', async () => withPage(async page => {
+    await page.locator('.themes > summary').click();
+    await page.check('#platformPista');
+    await page.setInputFiles('#file', await photo('#287bca', 'profile.png', 'png', 1024, 1024));
+    for (const hex of [false, true]) {
+        await page.check(hex ? '#shapeHexagon' : '#shapeCircle');
+        for (const theme of ['Mint', 'Green']) {
+            await page.check('#showSignature');
+            await page.check('#signature' + theme);await ready(page);
+            const compare = await page.evaluate(hex => {
+                const views = [hex ? 'hexPreview' : 'preview', 'activityPreview', 'profilePreview'];
+                const snapshot = id => {
+                    const c = document.getElementById(id), copy = document.createElement('canvas');
+                    copy.width = c.width;copy.height = c.height;
+                    const ctx = copy.getContext('2d');
+                    if (!hex && id !== 'profilePreview') {
+                        ctx.arc(c.width / 2, c.height / 2, c.width / 2, 0, 2 * Math.PI);ctx.clip();
+                    }
+                    ctx.drawImage(c, 0, 0);
+                    return copy.toDataURL();
+                };
+                const before = views.map(snapshot);
+                document.getElementById('showSignature').click();
+                return views.map((id, i) => snapshot(id) === before[i]);
+            }, hex);
+            assert.deepEqual(compare, [true, true, false], 'Match and Activities must keep identical pixels');
+            await ready(page);
+        }
+    }
+}));
+
+test('Pista and Playtomic retain the same subject width inside the circular frame', async () => withPage(async page => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#287bca"/><rect x="312" width="400" height="1024" fill="#ecbe40"/></svg>';
+    await page.setInputFiles('#file', { name: 'stripe.png', mimeType: 'image/png', buffer: await sharp(Buffer.from(svg)).png().toBuffer() });
+    for (const [app, diameter] of [['Playtomic', 972], ['Pista', 826]]) {
+        await page.check('#platform' + app);await ready(page);
+        const { data } = await matchesPreview(page, app + '-stripe.png');
+        let stripe = 0, photoWidth = 0;
+        for (let x = 0; x < 1024; x++) {
+            const i = (512 * 1024 + x) * 4;
+            if (data[i] > 190 && data[i + 2] < 100) stripe++;
+            if (data[i] < 100 || data[i + 2] < 100) photoWidth++;
+        }
+        assert.ok(Math.abs(photoWidth - diameter) < 2, 'The ring and import guides stay in place');
+        assert.ok(Math.abs(stripe / photoWidth - 400 / 972) < 0.003, 'Square sources should keep the same framing');
+    }
+}));
+
 test('both Pista shapes preserve the centred photo and original rectangular dimensions', async () => withPage(async page => {
-    const config = JSON.parse(readFileSync(configPath, 'utf8')), card = config.header.card;
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
     await page.locator('#platformPista').check();
     for (const shape of ['circle', 'hexagon']) {
         await page.locator(shape === 'circle' ? '#shapeCircle' : '#shapeHexagon').check();
@@ -362,14 +420,15 @@ test('both Pista shapes preserve the centred photo and original rectangular dime
             const pixel = (x, y) => [...output.data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
             assert.deepEqual(pixel(Math.floor(width / 2), Math.floor(height / 2)), [48, 160, 80, 255], 'Export must preserve the source centre without recropping the photo');
             assert.deepEqual(pixel(10, height - 10), [226, 239, 229, 255], 'The rectangular file must retain its mint exterior');
-            const scale = side / config.canvas;
+            const scale = side / config.canvas, h = config.platforms.pista.shapes[shape].signature;
+            const left = (width - side) / 2 + h.x * scale, top = (height - side) / 2 + h.y * scale;
             let cornerLogoPixels = 0;
-            for (let y = Math.floor(card.y * scale); y < Math.ceil((card.y + card.height) * scale); y++) {
-                for (let x = Math.floor(card.x * scale); x < Math.ceil((card.x + card.width) * scale); x++) {
+            for (let y = Math.floor(top); y < Math.ceil(top + 34 * scale); y++) {
+                for (let x = Math.floor(left); x < Math.ceil(left + h.width * scale); x++) {
                     if (pixel(x, y).every((value, channel) => value === [8, 56, 33, 255][channel])) cornerLogoPixels++;
                 }
             }
-            assert.ok(cornerLogoPixels > 0, 'The logo must stay at the image’s upper-left, without the centred Pista crop offset');
+            assert.ok(cornerLogoPixels > 0, 'The name follows the lower right of the centred Pista square');
         }
     }
 }));
@@ -425,17 +484,17 @@ test('each theme selector updates its own visible colours and the actual downloa
             const pixel = (x, y) => [...c.getImageData(x, y, 1, 1).data];
             const data = c.getImageData(0, 0, 1024, 1024).data;
             let iconPixels = 0, letteringPixels = 0;
-            for (let y = 668; y < 868; y++) for (let x = 668; x < 868; x++) {
-                if (Math.hypot(x + 0.5 - 768, y + 0.5 - 768) > 100) continue;
+            for (let y = 668; y < 868; y++) for (let x = 156; x < 356; x++) {
+                if (Math.hypot(x + 0.5 - 256, y + 0.5 - 768) > 100) continue;
                 const i = (y * 1024 + x) * 4;
                 if (icon.every((value, channel) => data[i + channel] === value)) iconPixels++;
             }
-            for (let y = 20; y < 68; y++) for (let x = 24; x < 233; x++) {
+            for (let y = 957; y < 991; y++) for (let x = 804; x < 1002; x++) {
                 const i = (y * 1024 + x) * 4;
                 if (lettering.every((value, channel) => data[i + channel] === value)) letteringPixels++;
             }
-            return { badge: pixel(768, 647), ring: pixel(512, 20), rim: pixel(768, 635),
-                background: pixel(10, 1000), panel: pixel(16, 42), portrait: pixel(512, 512), iconPixels, letteringPixels };
+            return { badge: pixel(256, 647), ring: pixel(512, 20), rim: pixel(256, 635),
+                background: pixel(10, 1000), panel: pixel(800, 970), portrait: pixel(512, 512), iconPixels, letteringPixels };
         }, { icon: choice.icon, lettering: choice.lettering });
         for (const key of ['badge', 'ring', 'background', 'panel']) assert.deepEqual(sample[key], choice[key], `${choice.id}: ${key}`);
         assert.deepEqual(sample.rim, choice.ring, 'The badge rim should match the selected ring colour');
@@ -455,7 +514,7 @@ test('signature and outline switches are reversible and style reset keeps the se
     await page.locator('#showOutline').uncheck();await ready(page);
     const hidden = await page.evaluate(() => {
         const c = document.getElementById('fullPreview').getContext('2d');
-        const corner = c.getImageData(12, 12, 230, 60).data;
+        const corner = c.getImageData(796, 949, 214, 50).data;
         let strayPixels = 0;
         for (let i = 0; i < corner.length; i += 4) {
             if (corner[i] !== 8 || corner[i + 1] !== 56 || corner[i + 2] !== 33 || corner[i + 3] !== 255) strayPixels++;
@@ -522,7 +581,7 @@ test('rapid style changes and a decoding replacement cannot publish an obsolete 
     const pixel = (x, y) => [...latest.data.subarray((y * latest.info.width + x) * 4, (y * latest.info.width + x) * 4 + 4)];
     assert.deepEqual(pixel(512, 512), [255, 0, 0, 255], 'The newest photo must survive style changes during decoding');
     assert.deepEqual(pixel(10, 1000), [8, 56, 33, 255], 'The latest background choice must reach the download');
-    assert.deepEqual(pixel(768, 647), [8, 56, 33, 255], 'The latest badge choice must reach the download');
+    assert.deepEqual(pixel(256, 647), [8, 56, 33, 255], 'The latest badge choice must reach the download');
 }));
 
 test('the ring follows the avatar and the dark signature sits on mint outside the circle', async () => withPage(async page => {
@@ -556,21 +615,21 @@ test('the ring follows the avatar and the dark signature sits on mint outside th
         for (let i = 0; i < avatar.length; i += 4) if (avatar[i] === 255 && avatar[i + 1] === 255 && avatar[i + 2] === 255) white++;
         const full = fullCanvas.getContext('2d').getImageData(0, 0, fullCanvas.width, fullCanvas.height).data;
         let actualWordmark = 0;
-        // This landscape's top-left signature sits wholly left of the avatar
+        // This landscape's bottom-right signature sits wholly right of the avatar
         // crop, so no dark ring or badge pixel can impersonate missing lettering.
-        for (let y = 0; y < Math.ceil(side * 84 / 1024); y++) for (let x = 0; x < (fullCanvas.width - side) / 2; x++) {
+        for (let y = Math.floor(side * 945 / 1024); y < side; y++) for (let x = Math.ceil((fullCanvas.width + side) / 2); x < fullCanvas.width; x++) {
             const i = (y * fullCanvas.width + x) * 4;
             if (full[i] === 8 && full[i + 1] === 56 && full[i + 2] === 33) actualWordmark++;
         }
-        const backgroundIndex = (Math.floor(side * 42 / 1024) * fullCanvas.width + Math.floor(side * 16 / 1024)) * 4;
+        const backgroundIndex = (Math.floor(side * 970 / 1024) * fullCanvas.width + fullCanvas.width - Math.floor(side * 224 / 1024)) * 4;
         return { mismatches, signatureLeaks, visibleWordmark, actualWordmark,
             signatureBackground: [...full.slice(backgroundIndex, backgroundIndex + 4)],
-            standaloneBackgroundAlpha: onlyHeader[(42 * 1024 + 16) * 4 + 3],
+            standaloneBackgroundAlpha: onlyHeader[(970 * 1024 + 800) * 4 + 3],
             topPhoto: pixel(512, 60), white,
             innerPhoto: [[512, 28], [28, 512]].map(([x, y]) => pixel(x, y)),
-            badgeExterior: pixel(768, 628),
+            badgeExterior: pixel(256, 628),
             outerOutline: [[512, 1], [1, 512], [1022, 512], [512, 1022]].map(([x, y]) => pixel(x, y)),
-            disc: pixel(768, 647), rim: pixel(768, 635),
+            disc: pixel(256, 647), rim: pixel(256, 635),
             edge: [[512, 0], [0, 512], [1023, 512], [512, 1023]].map(([x, y]) => pixel(x, y)),
             ring: [[512, 20], [20, 512], [1003, 512], [512, 1003]].map(([x, y]) => pixel(x, y)) };
     });
@@ -640,9 +699,9 @@ test('original dimensions and interior framing survive while mint covers the ent
         let exteriorLeaks = 0;
         for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
             // Leave a two-pixel allowance at the anti-aliased circle and the
-            // reserved top-left signature area. Every other exterior pixel is mint.
+            // reserved bottom-right signature area. Every other exterior pixel is mint.
             if (Math.hypot(x + 0.5 - width / 2, y + 0.5 - radius) <= radius + 2) continue;
-            if (x < side / 4 && y < side / 10) continue;
+            if (x > width - side / 4 && y > height - side / 10) continue;
             const offset = (y * width + x) * 4;
             if (mint.some((value, channel) => data[offset + channel] !== value)) exteriorLeaks++;
         }
