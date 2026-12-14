@@ -70,7 +70,8 @@ function drawSignature(c,width,height){
     c.translate(h.x,h.y);c.scale(h.scale,h.scale);
     c.fillStyle=opposite(theme.signature);c.fill(wordmark,'evenodd');c.restore();
 }
-function drawBadge(c,b,m){
+function drawBadge(c,badges){
+    const b=badges[theme.badge_size],m=b.mark;
     // Translate the entire badge so the mark stays upright on either side.
     c.save();
     const dx=spec.photo_circle.cx-b.cx;
@@ -84,7 +85,7 @@ function frame(c){
     // The band and badge rim share one colour, without inner outlines.
     strokeCircle(c,p.cx,p.cy,r.r,r.width,ringColor);
     if(theme.show_outline)strokeCircle(c,p.cx,p.cy,r.outer_edge.r,r.outer_edge.width,opposite(theme.ring),r.outer_edge.opacity);
-    drawBadge(c,spec.badge,spec.mark);
+    drawBadge(c,spec.badges);
 }
 function pistaFrame(c,crop){
     const p=spec.platforms.pista,layout=p.shapes[pistaShape],scale=crop.side/size;
@@ -92,7 +93,7 @@ function pistaFrame(c,crop){
         const edge=spec.ring.outer_edge,width=edge.width*p.circle_scale;
         c.save();pistaPath(c,crop,layout.inset+width/2);c.strokeStyle=opposite(theme.ring);c.lineWidth=width*scale;c.globalAlpha=edge.opacity;c.stroke();c.restore();
     }
-    c.save();c.translate(crop.x,crop.y);c.scale(scale,scale);drawBadge(c,layout.badge,layout.badge.mark);c.restore();
+    c.save();c.translate(crop.x,crop.y);c.scale(scale,scale);drawBadge(c,layout.badges);c.restore();
 }
 function render(canvas,withPlaceholder=true){
     const {width,height}=sourceDimensions(),{crop,circle:portrait}=profileGeometry(width,height);

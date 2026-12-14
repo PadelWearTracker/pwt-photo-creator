@@ -125,11 +125,12 @@ test('upload and opaque original-size download work offline with automatic frami
     assert.equal(await page.locator('#download').isDisabled(), true);
     assert.deepEqual(await page.locator('input,button,select').evaluateAll(elements => elements.map(e => e.id).sort()),
         ['file', 'download', 'platformPlaytomic', 'platformPista', 'shapeCircle', 'shapeHexagon', 'badgeMint', 'badgeGreen', 'ringMint', 'ringGreen', 'backgroundMint', 'backgroundGreen',
-            'positionLeft', 'positionCenter', 'positionRight', 'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
+            'positionLeft', 'positionCenter', 'positionRight', 'sizeSmall', 'sizeMedium', 'sizeLarge',
+            'signatureMint', 'signatureGreen', 'showSignature', 'showOutline', 'resetTheme'].sort());
     assert.equal(await page.locator('input[type="range"],#zoom,#reset').count(), 0, 'Style choices must not add manual crop controls');
     assert.equal(await page.locator('#badgeMint').isVisible(), false);
     assert.deepEqual(await page.locator('[data-theme]:checked').evaluateAll(inputs => inputs.map(input => input.id)),
-        ['positionRight', 'badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
+        ['positionRight', 'sizeMedium', 'badgeMint', 'ringMint', 'backgroundMint', 'signatureMint']);
     assert.equal(await page.locator('#fullPreview').isVisible(), false);
     assert.equal(await page.locator('#exportSize').textContent(), '');
     for (const id of ['fullPreview', 'preview', 'hexPreview']) {
@@ -181,35 +182,59 @@ test('the drop zone accepts a photo, supports replacement and recovers from a ba
     assert.match(await page.locator('#status').textContent(), /could not be opened/);
 }, { language: 'en' }));
 
-test('moving the PWT badge preserves its artwork in each preview and download', async () => withPage(async page => {
-    assert.equal(await page.locator('#positionRight').isChecked(), true);
-    await page.locator('#file').setInputFiles(await photo('#287bca', 'positions.png', 'png', 1024, 1024));
-    await ready(page);
-    for (const [mode, x, y, bottom] of [['playtomic', 780, 780, 891], ['pista', 776, 700, 836], ['premium', 754, 678, 708]]) {
-        if (mode === 'pista') await page.locator('#platformPista').check();
+// Right-hand centre, bottom-centre height and disc radius in the 1024px export.
+const badgeLayouts = {
+    playtomic: { Small: [780, 780, 891, 112], Medium: [768, 768, 874, 129], Large: [756, 756, 857, 146] },
+    pista: { Small: [776, 700, 836, 96], Medium: [765, 692, 822, 110], Large: [752, 683, 807, 125] },
+    premium: { Small: [754, 678, 708, 96], Medium: [742, 670, 694, 110], Large: [730, 662, 679, 125] },
+};
+for (const [mode, sizes] of Object.entries(badgeLayouts)) {
+    test(`${mode} preserves the upright PWT badge at every size and position in previews and downloads`, async () => withPage(async page => {
+        assert.equal(await page.locator('#positionRight').isChecked(), true);
+        assert.equal(await page.locator('#sizeMedium').isChecked(), true);
+        if (mode !== 'playtomic') await page.locator('#platformPista').check();
         if (mode === 'premium') await page.locator('#shapeHexagon').check();
-        const positions = { Right: [x, y], Left: [1024 - x, y], Center: [512, bottom] };
-        let original;
-        for (const [position, [cx, cy]] of Object.entries(positions)) {
-            await page.locator('#position' + position).check();await ready(page);
-            const { data, info } = await matchesPreview(page, `profile-${mode}-${position}.png`);
-            const mark = await sharp(data, { raw: info }).extract({ left: cx - 72, top: cy - 72, width: 144, height: 144 }).raw().toBuffer();
-            // Translating a vector path can round edge antialiasing differently.
-            if (position === 'Right') original = mark;
-            else assert.ok(mark.every((v, i) => Math.abs(v - original[i]) <= 2), `${mode} ${position} must move the upright badge intact`);
-            for (const [other, [px, py]] of Object.entries(positions)) {
-                if (other === position) continue;
-                const offset = (py * info.width + px) * 4;
-                assert.deepEqual([...data.subarray(offset, offset + 3)], [40, 123, 202], 'Only one badge should cover the photo');
+        await page.locator('#file').setInputFiles(await photo('#287bca', 'positions.png', 'png', 1024, 1024));
+        await ready(page);
+        let signature;
+        for (const [size, [x, y, bottom, radius]] of Object.entries(sizes)) {
+            await page.locator('#size' + size).check();
+            const positions = { Right: [x, y], Left: [1024 - x, y], Center: [512, bottom] };
+            let original;
+            for (const [position, [cx, cy]] of Object.entries(positions)) {
+                await page.locator('#position' + position).check();await ready(page);
+                const { data, info } = await matchesPreview(page, `profile-${mode}-${size}-${position}.png`);
+                const pixel = (x, y) => [...data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 3)];
+                const corner = await sharp(data, { raw: info }).extract({ left: 12, top: 12, width: 230, height: 60 }).raw().toBuffer();
+                signature ??= corner;
+                assert.ok(corner.equals(signature), 'Logo size and placement must not change the background signature');
+                assert.deepEqual(pixel(cx, cy - radius - 10), [40, 123, 202], 'Photo just above the badge');
+                assert.deepEqual(pixel(cx, cy - radius - 4), [226, 239, 229], 'Badge rim');
+                const half = Math.ceil(radius * 0.66);
+                const mark = await sharp(data, { raw: info }).extract({ left: cx - half, top: cy - half, width: 2 * half, height: 2 * half }).raw().toBuffer();
+                if (position === 'Right') {
+                    original = mark;
+                    const firstInk = mark.findIndex((v, i) => i % 4 === 0 && v < 100);
+                    const top = Math.floor(firstInk / (2 * half * info.channels));
+                    assert.ok(top >= 0 && Math.abs(half - top - radius * 0.636) < 2, 'The symbol must grow with the disc');
+                } else {
+                    // Translating a vector path can round edge antialiasing differently.
+                    assert.ok(mark.every((v, i) => Math.abs(v - original[i]) <= 2), `${mode} ${size} ${position} must move the upright badge intact`);
+                }
+                for (const [other, [px, py]] of Object.entries(positions)) {
+                    if (other !== position) assert.deepEqual(pixel(px, py), [40, 123, 202], 'Only one badge should cover the photo');
+                }
             }
         }
-    }
-    await page.locator('#platformPlaytomic').check();
-    assert.equal(await page.locator('#positionCenter').isChecked(), true);
-    await page.locator('.themes > summary').click();
-    await page.locator('#resetTheme').click();
-    assert.equal(await page.locator('#positionRight').isChecked(), true);
-}));
+        await page.locator(mode === 'playtomic' ? '#platformPista' : '#platformPlaytomic').check();
+        assert.equal(await page.locator('#positionCenter').isChecked(), true);
+        assert.equal(await page.locator('#sizeLarge').isChecked(), true);
+        await page.locator('.themes > summary').click();
+        await page.locator('#resetTheme').click();
+        assert.equal(await page.locator('#positionRight').isChecked(), true);
+        assert.equal(await page.locator('#sizeMedium').isChecked(), true);
+    }));
+}
 
 test('Pista has separate circle and rounded-hex exports while Playtomic stays the default', async () => withPage(async page => {
     await page.locator('.themes > summary').click();
@@ -242,7 +267,7 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
             for (let k = 0; k < 4; k++) if (expected[i + k] !== avatar[i + k]) mismatches++;
         }
         return { mismatches, outside: pixel(512, 70), ring: pixel(512, 84), photo: pixel(512, 112),
-            leftRing: pixel(90, 512), noHexWing: pixel(50, 512), badge: pixel(776, 612), rim: pixel(776, 600) };
+            leftRing: pixel(90, 512), noHexWing: pixel(50, 512), badge: pixel(765, 590), rim: pixel(765, 578) };
     });
     const mint = [226, 239, 229, 255], green = [8, 56, 33, 255], blue = [40, 123, 202, 255];
     assert.equal(circle.mismatches, 0, 'Circular avatar must sample the circle guide from the complete export');
@@ -273,15 +298,15 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
                 if (distance < Math.sqrt(3) * 256 || hex[i + 3] > 0) signatureLeaks++;
                 if (signature[i + 3] === 255) for (let k = 0; k < 4; k++) if (signature[i + k] !== composition[i + k]) signatureChanged++;
             }
-            if (Math.hypot(x + 0.5 - 754, y + 0.5 - 678) < 103 && hex[i + 3] !== 255) badgeClipped++;
+            if (Math.hypot(x + 0.5 - 742, y + 0.5 - 670) < 117 && hex[i + 3] !== 255) badgeClipped++;
         }
         const alpha = (x, y) => hex[(y * 1024 + x) * 4 + 3];
         const previewBox = document.getElementById('hexPreview').getBoundingClientRect();
         const premiumBox = document.getElementById('premiumPreview').getBoundingClientRect();
         return { hexMismatches, signaturePixels, signatureLeaks, signatureChanged, badgeClipped,
-            badgeBottom: previewBox.top + 782 / 1024 * previewBox.height, premiumTop: premiumBox.top,
+            badgeBottom: previewBox.top + 788 / 1024 * previewBox.height, premiumTop: premiumBox.top,
             outside: pixel(512, 90), ring: pixel(512, 116), photo: pixel(512, 144), photoWing: pixel(90, 512),
-            badge: pixel(754, 590), rim: pixel(754, 577), lowerRing: pixel(512, 900),
+            badge: pixel(742, 568), rim: pixel(742, 556), lowerRing: pixel(512, 900),
             empty: [[5, 512], [1018, 512], [512, 20], [100, 100]].map(([x, y]) => alpha(x, y)),
             filled: [[28, 512], [996, 512], [512, 80]].map(([x, y]) => alpha(x, y)) };
     });
@@ -400,8 +425,8 @@ test('each theme selector updates its own visible colours and the actual downloa
             const pixel = (x, y) => [...c.getImageData(x, y, 1, 1).data];
             const data = c.getImageData(0, 0, 1024, 1024).data;
             let iconPixels = 0, letteringPixels = 0;
-            for (let y = 680; y < 880; y++) for (let x = 680; x < 880; x++) {
-                if (Math.hypot(x + 0.5 - 780, y + 0.5 - 780) > 100) continue;
+            for (let y = 668; y < 868; y++) for (let x = 668; x < 868; x++) {
+                if (Math.hypot(x + 0.5 - 768, y + 0.5 - 768) > 100) continue;
                 const i = (y * 1024 + x) * 4;
                 if (icon.every((value, channel) => data[i + channel] === value)) iconPixels++;
             }
@@ -409,7 +434,7 @@ test('each theme selector updates its own visible colours and the actual downloa
                 const i = (y * 1024 + x) * 4;
                 if (lettering.every((value, channel) => data[i + channel] === value)) letteringPixels++;
             }
-            return { badge: pixel(780, 676), ring: pixel(512, 20), rim: pixel(780, 664),
+            return { badge: pixel(768, 647), ring: pixel(512, 20), rim: pixel(768, 635),
                 background: pixel(10, 1000), panel: pixel(16, 42), portrait: pixel(512, 512), iconPixels, letteringPixels };
         }, { icon: choice.icon, lettering: choice.lettering });
         for (const key of ['badge', 'ring', 'background', 'panel']) assert.deepEqual(sample[key], choice[key], `${choice.id}: ${key}`);
@@ -497,7 +522,7 @@ test('rapid style changes and a decoding replacement cannot publish an obsolete 
     const pixel = (x, y) => [...latest.data.subarray((y * latest.info.width + x) * 4, (y * latest.info.width + x) * 4 + 4)];
     assert.deepEqual(pixel(512, 512), [255, 0, 0, 255], 'The newest photo must survive style changes during decoding');
     assert.deepEqual(pixel(10, 1000), [8, 56, 33, 255], 'The latest background choice must reach the download');
-    assert.deepEqual(pixel(780, 676), [8, 56, 33, 255], 'The latest badge choice must reach the download');
+    assert.deepEqual(pixel(768, 647), [8, 56, 33, 255], 'The latest badge choice must reach the download');
 }));
 
 test('the ring follows the avatar and the dark signature sits on mint outside the circle', async () => withPage(async page => {
@@ -543,9 +568,9 @@ test('the ring follows the avatar and the dark signature sits on mint outside th
             standaloneBackgroundAlpha: onlyHeader[(42 * 1024 + 16) * 4 + 3],
             topPhoto: pixel(512, 60), white,
             innerPhoto: [[512, 28], [28, 512]].map(([x, y]) => pixel(x, y)),
-            badgeExterior: pixel(780, 658),
+            badgeExterior: pixel(768, 628),
             outerOutline: [[512, 1], [1, 512], [1022, 512], [512, 1022]].map(([x, y]) => pixel(x, y)),
-            disc: pixel(780, 676), rim: pixel(780, 664),
+            disc: pixel(768, 647), rim: pixel(768, 635),
             edge: [[512, 0], [0, 512], [1023, 512], [512, 1023]].map(([x, y]) => pixel(x, y)),
             ring: [[512, 20], [20, 512], [1003, 512], [512, 1003]].map(([x, y]) => pixel(x, y)) };
     });
@@ -792,6 +817,10 @@ for (const language of Object.keys(photoStrings)) {
         const positions = page.getByRole('group', { name: labels.position_legend });
         for (const label of [labels.position_left, labels.position_center, labels.position_right]) {
             assert.equal(await positions.getByRole('radio', { name: label, exact: true }).isVisible(), true);
+        }
+        const sizes = page.getByRole('group', { name: labels.size_legend });
+        for (const label of [labels.size_small, labels.size_medium, labels.size_large]) {
+            assert.equal(await sizes.getByRole('radio', { name: label, exact: true }).isVisible(), true);
         }
         assert.equal(await page.locator('#downloadLabel').textContent(), runtime.download);
         await page.locator('#file').setInputFiles(await photo('#287bca', 'court.png'));
