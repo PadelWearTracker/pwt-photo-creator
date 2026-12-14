@@ -218,7 +218,7 @@ for (const [mode, sizes] of Object.entries(badgeLayouts)) {
                 signature ??= corner;
                 assert.ok(corner.equals(signature), 'Logo size and placement must not change the background signature');
                 assert.deepEqual(pixel(cx, cy - radius - 10), [40, 123, 202], 'Photo just above the badge');
-                assert.deepEqual(pixel(cx, cy - radius - 4), mode === 'premium' ? [255, 181, 17] : [226, 239, 229], 'Badge rim');
+                assert.deepEqual(pixel(cx, cy - radius - 4), [226, 239, 229], 'The default badge stays mint to its edge');
                 const half = Math.ceil(radius * 0.66);
                 const mark = await sharp(data, { raw: info }).extract({ left: cx - half, top: cy - half, width: 2 * half, height: 2 * half }).raw().toBuffer();
                 if (position === 'Right') {
@@ -321,7 +321,8 @@ test('Pista has separate circle and rounded-hex exports while Playtomic stays th
             filled: [[90, 512], [934, 512], [512, 140]].map(([x, y]) => alpha(x, y)) };
     });
     assert.deepEqual(hexagon.outside, green, 'Hex mode must remove the former circular outline');
-    for (const key of ['ring', 'rim', 'lowerRing']) assert.deepEqual(hexagon[key], [255, 181, 17, 255], key);
+    for (const key of ['ring', 'lowerRing']) assert.deepEqual(hexagon[key], [255, 181, 17, 255], key);
+    assert.deepEqual(hexagon.rim, mint, 'Gold must stop at the badge');
     for (const key of ['photo', 'photoWing']) assert.deepEqual(hexagon[key], blue, 'Photo must fill the rounded hexagon rather than a circle inside it');
     assert.deepEqual(hexagon.badge, mint);
     assert.deepEqual(hexagon.empty, [0, 0, 0, 0], 'Hex corners must use the rounded Pista mask');
@@ -378,6 +379,13 @@ test('Premium includes a thin border in the saved file and Activities, separate 
                 at('hexPreview', 140), at('profilePreview', 94)];
         });
         assert.deepEqual(views, [color, [40, 123, 202], color, gold, color]);
+        if (id === 'Gold') {
+            await page.check('#badgeGreen');await ready(page);
+            const dark = await matchesPreview(page, 'premium-gold-green-badge.png');
+            const rim = (458 * 1024 + 282) * 4;
+            assert.deepEqual([...dark.data.subarray(rim, rim + 3)], green, 'The dark badge also has no gold circle');
+            await page.check('#badgeMint');
+        }
     }
     await page.check('#platformPlaytomic');
     assert.equal(await page.isHidden('#ringGold'), true);
